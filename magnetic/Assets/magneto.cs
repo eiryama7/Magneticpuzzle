@@ -35,7 +35,7 @@ public class magneto : MonoBehaviour
             if(other.gameObject.tag == "Maguneto")
             {
                 Vector3 direction = (other.transform.position - transform.position).normalized;
-                rb.AddForce(-direction * 10 , ForceMode.Force);
+                rb.AddForce(-direction * 5 , ForceMode.Force);
                 if(Input.GetKey(KeyCode.S))
                 {
                     rb.AddForce(direction * 100000, ForceMode.Force);
