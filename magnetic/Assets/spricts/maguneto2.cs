@@ -20,7 +20,7 @@ public class maguneto2 : MonoBehaviour
     }
 
     // Update is called once per frame
-    void Update()
+    void FixedUpdate()
     {
 
         Vector3 Vpoint1 = pint1.position;
