@@ -1384,7 +1384,7 @@ Transform:
   m_GameObject: {fileID: 1418016484}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.46, y: 5, z: 1.1}
+  m_LocalPosition: {x: -5.88, y: 6.7, z: 1.1}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -1623,7 +1623,7 @@ Transform:
   m_GameObject: {fileID: 1608096096}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0.24019286, w: 0.9707252}
-  m_LocalPosition: {x: -5.79, y: 2.4, z: 0.961}
+  m_LocalPosition: {x: -4.48, y: 3.01, z: 0.961}
   m_LocalScale: {x: 2.5000002, y: 0.3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2035,6 +2035,7 @@ GameObject:
   - component: {fileID: 1747512672}
   - component: {fileID: 1747512671}
   - component: {fileID: 1747512670}
+  - component: {fileID: 1747512675}
   m_Layer: 0
   m_Name: Sphere (2)
   m_TagString: Player
@@ -2051,7 +2052,7 @@ Rigidbody:
   m_GameObject: {fileID: 1747512669}
   serializedVersion: 4
   m_Mass: 1
-  m_Drag: 0.4
+  m_Drag: 0
   m_AngularDrag: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
@@ -2149,12 +2150,26 @@ Transform:
   m_GameObject: {fileID: 1747512669}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5, y: 5, z: 1.1}
+  m_LocalPosition: {x: -3.86, y: 6.42, z: 1.1}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1747512675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1747512669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc81a845de3b74337a94ff411264650b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rb: {fileID: 0}
+  localGravity: {x: 0, y: -5.5, z: 0}
 --- !u!1 &1799145405
 GameObject:
   m_ObjectHideFlags: 0
