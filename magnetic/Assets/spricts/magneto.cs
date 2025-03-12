@@ -29,7 +29,7 @@ public class magneto : MonoBehaviour
     private void OnTriggerStay(Collider other)
     {
         Rigidbody rb = other.GetComponent<Rigidbody>();
-        print(other.name);
+        //print(other.name);
         if(rb != null)
         {
             if(other.gameObject.tag == "Maguneto")

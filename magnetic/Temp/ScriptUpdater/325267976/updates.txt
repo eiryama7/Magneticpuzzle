@@ -1,0 +1,1 @@
+Temp/ScriptUpdater/325267976/1444075959_PlayerControler.cs => Assets/spricts/PlayerControler.cs
