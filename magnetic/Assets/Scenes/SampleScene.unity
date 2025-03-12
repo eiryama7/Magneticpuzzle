@@ -338,124 +338,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1608096100}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &696249470
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 696249474}
-  - component: {fileID: 696249473}
-  - component: {fileID: 696249472}
-  - component: {fileID: 696249471}
-  - component: {fileID: 696249475}
-  m_Layer: 0
-  m_Name: Sphere (1)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!135 &696249471
-SphereCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 696249470}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Radius: 1
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!23 &696249472
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 696249470}
-  m_Enabled: 0
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 10303, guid: 0000000000000000f000000000000000, type: 0}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &696249473
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 696249470}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &696249474
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 696249470}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.000000013009412, w: 1}
-  m_LocalPosition: {x: 2.729, y: 0.93999994, z: 0.974}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &696249475
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 696249470}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 53fba315d951c420586e9e44eb9b2b73, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0
@@ -666,6 +548,7 @@ GameObject:
   - component: {fileID: 963194228}
   - component: {fileID: 963194227}
   - component: {fileID: 963194226}
+  - component: {fileID: 963194229}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -747,6 +630,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &963194229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963194225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3541c3fee18a74dcf830c48e346ba192, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &965393422
 GameObject:
   m_ObjectHideFlags: 0
@@ -1338,7 +1233,7 @@ Transform:
   m_GameObject: {fileID: 1378254737}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: 0.22345926, w: 0.97471327}
-  m_LocalPosition: {x: 0.0997422, y: 2.0110486, z: 0.945}
+  m_LocalPosition: {x: -0.513, y: 2.295, z: 0.945}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2109,7 +2004,7 @@ Transform:
   m_GameObject: {fileID: 1890857507}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0.27115068, w: 0.96253693}
-  m_LocalPosition: {x: -0.003285855, y: -0.048765182, z: 0.03399998}
+  m_LocalPosition: {x: -0.022, y: -0.037, z: 0.018}
   m_LocalScale: {x: 2.5, y: 0.2604, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2164,7 +2059,7 @@ GameObject:
   - component: {fileID: 2096921249}
   m_Layer: 0
   m_Name: 'barmagnet '
-  m_TagString: Untagged
+  m_TagString: Maguneto
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2287,15 +2182,15 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2096921241}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.016875297, y: -0.022514937, z: -0.2983171, w: 0.954052}
-  m_LocalPosition: {x: 0.056, y: 4.638, z: 1.048}
+  m_LocalRotation: {x: 0.009178616, y: -0.026597952, z: 0.00784348, w: 0.99957335}
+  m_LocalPosition: {x: -0.503, y: 4.302, z: 1.012}
   m_LocalScale: {x: 0.5, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 984039010}
   - {fileID: 298979214}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 1.075, y: -3.04, z: -34.756}
+  m_LocalEulerAnglesHint: {x: 1.075, y: -3.04, z: 0.871}
 --- !u!54 &2096921248
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2525,7 +2420,6 @@ SceneRoots:
   - {fileID: 4293869503062252299}
   - {fileID: 5873826254663991445}
   - {fileID: 1378254742}
-  - {fileID: 696249474}
   - {fileID: 1579860846}
   - {fileID: 965393426}
   - {fileID: 1309737216}
