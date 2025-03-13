@@ -358,6 +358,7 @@
 -analyzer:"/Applications/Unity/Hub/Editor/2022.3.23f1/Unity.app/Contents/Tools/Unity.SourceGenerators/Unity.Properties.SourceGenerator.dll"
 -analyzer:"/Applications/Unity/Hub/Editor/2022.3.23f1/Unity.app/Contents/Tools/Unity.SourceGenerators/Unity.SourceGenerators.dll"
 "Assets/QuickOutline/Scripts/Outline1.cs"
+"Assets/spricts/balls.cs"
 "Assets/spricts/barmagnet.cs"
 "Assets/spricts/beachball.cs"
 "Assets/spricts/magneto.cs"

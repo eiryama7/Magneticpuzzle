@@ -8,6 +8,7 @@ TagManager:
   - Fe
   - beachball
   - Superball
+  - Unmoving
   layers:
   - Default
   - TransparentFX
