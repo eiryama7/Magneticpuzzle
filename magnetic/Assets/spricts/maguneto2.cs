@@ -16,6 +16,7 @@ public class maguneto2 : MonoBehaviour
     Vector3 originalRotation;
     bool hasreset = false;
     bool hasrecodeposition = false;
+    public bool overlapping = false;
     // Start is called before the first frame update
     void Start()
     {
@@ -74,5 +75,13 @@ public class maguneto2 : MonoBehaviour
                 hasrecodeposition = false;
             }
         }
+    }
+    private void OnTriggerStay(Collider other)
+    {
+        overlapping = true;
+    }
+    private void OnTriggerExit(Collider other)
+    {
+        overlapping = false;
     }
 }

@@ -160,6 +160,7 @@ MonoBehaviour:
   pint2: {fileID: 2016374018}
   localForceDirection: {x: 0, y: 0, z: 1}
   power: 50
+  overlapping: 0
 --- !u!54 &262242720
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -267,7 +268,7 @@ Transform:
   m_GameObject: {fileID: 262242718}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: 0.30265468, w: 0.95310026}
-  m_LocalPosition: {x: 2.54, y: 0.993, z: 0.83}
+  m_LocalPosition: {x: 2.54, y: 0.993, z: 0.85}
   m_LocalScale: {x: 2.5000002, y: 0.3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1464,7 +1465,7 @@ Transform:
   m_GameObject: {fileID: 1608096096}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0.24487923, w: 0.9695536}
-  m_LocalPosition: {x: -3.35, y: 4.05, z: 0.961}
+  m_LocalPosition: {x: -3.35, y: 4.05, z: 0.85}
   m_LocalScale: {x: 2.5000002, y: 0.3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1516,6 +1517,7 @@ MonoBehaviour:
   pint2: {fileID: 532680556}
   localForceDirection: {x: 0, y: 0, z: 1}
   power: 47.75
+  overlapping: 0
 --- !u!1 &1616038920
 GameObject:
   m_ObjectHideFlags: 0
@@ -2097,6 +2099,7 @@ MonoBehaviour:
   pint2: {fileID: 298979214}
   localForceDirection: {x: 0, y: 0, z: 1}
   power: 47.75
+  overlapping: 0
 --- !u!136 &2096921243
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2200,7 +2203,7 @@ Transform:
   m_GameObject: {fileID: 2096921241}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.48, y: 4.32, z: 0.889}
+  m_LocalPosition: {x: -0.48, y: 4.32, z: 0.744}
   m_LocalScale: {x: 0.5, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

@@ -10,8 +10,9 @@ public class PlayerControler : MonoBehaviour
 
     private GameObject escoGameObject;
     float speed = 0.05f;
-
+    BoxCollider boxCollider;
     [SerializeField] public static bool Playing = false;
+    maguneto2 maguneto2;
     // Start is called before the first frame update
     void Start()
     {
@@ -26,43 +27,72 @@ public class PlayerControler : MonoBehaviour
         if(Input.GetMouseButtonDown(0))
             if (Physics.Raycast(ray, out hit))
             {
+                boxCollider = hit.collider.transform.root.gameObject.GetComponent<BoxCollider>();
+                
                 if(hit.collider.transform.root.gameObject.tag == "Maguneto" && Playing == false)
                 {
                     if(MoveingObject != null && MoveingObject != hit.collider.gameObject)
                     {
-                        MoveingObject.GetComponent<Outline1>().enabled = false;
-                        MoveingObject = null;
+                        if(MoveingObject.GetComponent<maguneto2>().overlapping == false)
+                        {
+                            MoveingObject.GetComponent<Outline1>().enabled = false;
+                            MoveingObject.GetComponent<BoxCollider>().isTrigger = false;
+                            MoveingObject = null;
+                        }
                     }
-                    if(hit.collider.transform.root.gameObject.GetComponent<Outline1>() == null)
+
+                    if (MoveingObject == null || MoveingObject.GetComponent<maguneto2>().overlapping == false)
                     {
-                        Outline1 outline1 = hit.collider.transform.root.gameObject.AddComponent<Outline1>();
-                        outline1.OutlineWidth = 10;
-                        outline1.OutlineColor = Color.red;
+                        print("ok");
+                        if (hit.collider.transform.root.gameObject.GetComponent<Outline1>() == null)
+                        {
+                            Outline1 outline1 = hit.collider.transform.root.gameObject.AddComponent<Outline1>();
+                            outline1.OutlineWidth = 10;
+                            outline1.OutlineColor = Color.red;
+                            boxCollider.isTrigger = true;
+
+                        }
+                        else
+                        {
+                            hit.collider.transform.root.gameObject.GetComponent<Outline1>().enabled = true;
+                            boxCollider.isTrigger = true;
+                        }
+                        MoveingObject = hit.collider.transform.root.gameObject;
                     }
-                    else
-                    {
-                        hit.collider.transform.root.gameObject.GetComponent<Outline1>().enabled = true;
-                    }
+
                     Debug.DrawRay(ray.origin, ray.direction * 10, Color.red, 5);
-                    MoveingObject = hit.collider.transform.root.gameObject;
+                    
                 }
                 else
                 {
-                    MoveingObject.GetComponent<Outline1>().enabled = false;
-                    MoveingObject = null;
+                    if(hit.collider.transform.root.gameObject.GetComponent<maguneto2>().overlapping == false)
+                    {
+                        MoveingObject.GetComponent<Outline1>().enabled = false;
+                        boxCollider = MoveingObject.GetComponent<BoxCollider>();
+                        boxCollider.isTrigger = false;
+                        MoveingObject = null;
+                    }
                 }
             }
         if(Input.GetKeyDown(KeyCode.Escape))
         {
-            MoveingObject.GetComponent<Outline1>().enabled = false;
-            MoveingObject = null;
+            if(MoveingObject.gameObject.GetComponent<maguneto2>().overlapping == false)
+            {
+                MoveingObject.GetComponent<Outline1>().enabled = false;
+                MoveingObject.GetComponent<BoxCollider>().isTrigger = false;
+                MoveingObject = null;
+            }
         }
 
         if (Input.GetKeyDown(KeyCode.Space))
         {
-            Starting();
-            MoveingObject.GetComponent<Outline1>().enabled = false;
-            MoveingObject = null;
+            if (MoveingObject.gameObject.GetComponent<maguneto2>().overlapping == false)
+            {
+                MoveingObject.GetComponent<Outline1>().enabled = false;
+                MoveingObject.GetComponent<BoxCollider>().isTrigger = false;
+                MoveingObject = null;
+                Starting();
+            }
         }
         if(Input.GetKeyDown(KeyCode.R))
         {
