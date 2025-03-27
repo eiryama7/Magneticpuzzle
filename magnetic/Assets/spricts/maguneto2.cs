@@ -17,6 +17,12 @@ public class maguneto2 : MonoBehaviour
     bool hasreset = false;
     bool hasrecodeposition = false;
     public bool overlapping = false;
+
+    private BoxCollider kabeCollider;
+    BoxCollider thisCollider;
+
+    public GameObject Player;
+    PlayerControler PlayerControler;
     // Start is called before the first frame update
     void Start()
     {
@@ -24,7 +30,16 @@ public class maguneto2 : MonoBehaviour
         originalRotation = transform.eulerAngles;
         rb = gameObject.GetComponent<Rigidbody>();
         rb.useGravity = false;
-        print(MathF.Sin(45));
+        //このオブジェクトの体積を計算して、その値をPlayerControlerのweightsに加算する 
+        thisCollider = gameObject.GetComponent<BoxCollider>();
+        rb.SetDensity(1f);
+        rb.SetDensity(1f);
+        float volume = rb.mass;
+        PlayerControler = Player.GetComponent<PlayerControler>();
+        PlayerControler.weights += volume * 5;
+        print(volume);
+        Debug.Log($"Volume: {volume}, Density: {rb.mass / thisCollider.bounds.size.magnitude}");
+        print(rb.mass);
     }
 
     // Update is called once per frame
@@ -63,7 +78,8 @@ public class maguneto2 : MonoBehaviour
                     rb.AddForceAtPosition(force2, Vpoint2, ForceMode.Force);
                 }
             }
-        }else
+        }
+        else
         {
             rb.useGravity = false;
             rb.velocity = Vector3.zero;

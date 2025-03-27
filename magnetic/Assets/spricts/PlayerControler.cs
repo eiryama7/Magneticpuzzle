@@ -13,22 +13,36 @@ public class PlayerControler : MonoBehaviour
     BoxCollider boxCollider;
     [SerializeField] public static bool Playing = false;
     maguneto2 maguneto2;
+    [SerializeField] float sensitiveMove = 2f;
+
+    private Camera cam;
+    
+    public float weights;
+    public float MaxWeight = 15;
+
+    private void Awake()
+    {
+        weights = 0;
+    }
+
     // Start is called before the first frame update
     void Start()
     {
         Playing = false;
+        MoveingObject = null;
+        cam = GetComponent<Camera>();
     }
 
     // Update is called once per frame
     void Update()
     {
+        print(weights);
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
         if(Input.GetMouseButtonDown(0))
             if (Physics.Raycast(ray, out hit))
             {
                 boxCollider = hit.collider.transform.root.gameObject.GetComponent<BoxCollider>();
-                
                 if(hit.collider.transform.root.gameObject.tag == "Maguneto" && Playing == false)
                 {
                     if(MoveingObject != null && MoveingObject != hit.collider.gameObject)
@@ -65,7 +79,7 @@ public class PlayerControler : MonoBehaviour
                 }
                 else
                 {
-                    if(hit.collider.transform.root.gameObject.GetComponent<maguneto2>().overlapping == false)
+                    if(hit.collider.transform.root.gameObject.tag != "Maguneto" && MoveingObject.GetComponent<maguneto2>().overlapping == false)
                     {
                         MoveingObject.GetComponent<Outline1>().enabled = false;
                         boxCollider = MoveingObject.GetComponent<BoxCollider>();
@@ -86,12 +100,16 @@ public class PlayerControler : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Space))
         {
-            if (MoveingObject.gameObject.GetComponent<maguneto2>().overlapping == false)
+            if (MoveingObject == null)
+            {
+                Starting();
+            }
+            else if(MoveingObject.gameObject.GetComponent<maguneto2>().overlapping == false)
             {
                 MoveingObject.GetComponent<Outline1>().enabled = false;
                 MoveingObject.GetComponent<BoxCollider>().isTrigger = false;
                 MoveingObject = null;
-                Starting();
+                Stoping();
             }
         }
         if(Input.GetKeyDown(KeyCode.R))
@@ -99,7 +117,6 @@ public class PlayerControler : MonoBehaviour
             Stoping();
         }
     }
-
     private void FixedUpdate()
     {
         if(MoveingObject != null)
@@ -129,7 +146,12 @@ public class PlayerControler : MonoBehaviour
                 MoveingObject.transform.rotation *= Quaternion.Euler(0, 0, -speed * 15);
             }
         }
-        
+        if (Input.GetMouseButton(0))
+        {
+            float moveX = Input.GetAxis("Mouse X") * sensitiveMove;
+            float moveY = Input.GetAxis("Mouse Y") * sensitiveMove;
+            cam.transform.localPosition -= new Vector3(moveX, moveY, 0.0f);
+        }
     }
 
     void Starting()
@@ -139,5 +161,23 @@ public class PlayerControler : MonoBehaviour
     void Stoping()
     {
         Playing = false;
+    }
+    public void Buttonstrat()
+    {
+        if (MoveingObject == null)
+        {
+            Starting();
+        }
+        else if(MoveingObject.gameObject.GetComponent<maguneto2>().overlapping == false)
+        {
+            MoveingObject.GetComponent<Outline1>().enabled = false;
+            MoveingObject.GetComponent<BoxCollider>().isTrigger = false;
+            MoveingObject = null;
+            Stoping();
+        }
+    }
+    public void Buttonstop()
+    {
+        Stoping();
     }
 }

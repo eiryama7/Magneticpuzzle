@@ -55,3 +55,5 @@ Thumbs.db
 *.log #log files, for some plugins
 *.pyc #python bytecode cache, for some plugins.
 sysinfo.txt #Unity3D Generated File On Crash Reports
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/Font
+magnetic/Assets/LINESeedJP_A_OTF_Bd SDF.asset
