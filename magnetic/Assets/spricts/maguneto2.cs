@@ -23,23 +23,21 @@ public class maguneto2 : MonoBehaviour
 
     public GameObject Player;
     PlayerControler PlayerControler;
+    [SerializeField] public bool CanDestroy = false;
     // Start is called before the first frame update
     void Start()
     {
+        float volume = 0;
         originalPosition = transform.position;
         originalRotation = transform.eulerAngles;
         rb = gameObject.GetComponent<Rigidbody>();
         rb.useGravity = false;
         //このオブジェクトの体積を計算して、その値をPlayerControlerのweightsに加算する 
-        thisCollider = gameObject.GetComponent<BoxCollider>();
-        rb.SetDensity(1f);
-        rb.SetDensity(1f);
-        float volume = rb.mass;
+        volume = transform.localScale.x * transform.localScale.y * transform.localScale.z;
         PlayerControler = Player.GetComponent<PlayerControler>();
         PlayerControler.weights += volume * 5;
         print(volume);
-        Debug.Log($"Volume: {volume}, Density: {rb.mass / thisCollider.bounds.size.magnitude}");
-        print(rb.mass);
+        
     }
 
     // Update is called once per frame

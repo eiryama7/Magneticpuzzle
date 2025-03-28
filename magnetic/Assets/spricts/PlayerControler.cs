@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -17,9 +18,10 @@ public class PlayerControler : MonoBehaviour
 
     private Camera cam;
     
-    public float weights;
-    public float MaxWeight = 15;
-
+    public 　static float weights; 
+    public static float MaxWeight = 15;
+    public TextMeshProUGUI weightText;
+    [SerializeField] float sensitiveZoom = 2f;
     private void Awake()
     {
         weights = 0;
@@ -30,6 +32,7 @@ public class PlayerControler : MonoBehaviour
     {
         Playing = false;
         MoveingObject = null;
+        weightText.text = weights.ToString("F2") + "/ " + MaxWeight + "kg";
         cam = GetComponent<Camera>();
     }
 
@@ -116,6 +119,28 @@ public class PlayerControler : MonoBehaviour
         {
             Stoping();
         }
+
+        if (Input.GetKeyDown(KeyCode.Backspace))
+        {
+            if(MoveingObject.GetComponent<maguneto2>().CanDestroy == true)
+            {
+                Destroy(MoveingObject);
+            }
+        }
+
+        if (MaxWeight / 2 >= weights)
+        {
+            weightText.text = weights.ToString("F2") + "/" + MaxWeight + "kg"; 
+        }
+        if(MaxWeight / 2 < weights)
+        {
+            weightText.text = "<color=#e9f50a>" + weights.ToString("F2") + "</color>" + "/" + MaxWeight + "kg</color>";
+        }
+
+        if (weights >= MaxWeight)
+        {
+            weightText.text = "<color=#ff0000>" + weights.ToString("F2") + "</color>" + "/" + MaxWeight + "kg</color>";
+        }
     }
     private void FixedUpdate()
     {
@@ -152,6 +177,8 @@ public class PlayerControler : MonoBehaviour
             float moveY = Input.GetAxis("Mouse Y") * sensitiveMove;
             cam.transform.localPosition -= new Vector3(moveX, moveY, 0.0f);
         }
+        float moveZ = Input.GetAxis("Mouse ScrollWheel") * sensitiveZoom;
+        cam.transform.position += cam.transform.forward * moveZ;
     }
 
     void Starting()
