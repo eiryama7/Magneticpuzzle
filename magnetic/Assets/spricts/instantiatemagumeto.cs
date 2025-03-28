@@ -13,6 +13,9 @@ public class instantiatemagumeto : MonoBehaviour
     public GameObject nomalmagumeto;
     public GameObject arundmagumeto;
     bool cantinuousinstantiate = false;
+    bool setdouble = false;
+    [SerializeField] Material around_2material;
+    [SerializeField] Material nomal_2material;
     // Start is called before the first frame update
     void Start()
     {
@@ -83,26 +86,47 @@ public class instantiatemagumeto : MonoBehaviour
         float angle = Mathf.Atan2(secondPoint.y - firstPoint.y, secondPoint.x - firstPoint.x) * Mathf.Rad2Deg;
         if(isnomal == true)
         {
-            if (PlayerControler.MaxWeight * (4/3) >=
-                PlayerControler.weights + distance * nomalmagumeto.transform.localScale.y)
+            float PLweight = PlayerControler.weights;
+            if (PlayerControler.MaxWeight * 1.5f <=
+                PLweight + distance * nomalmagumeto.transform.localScale.y)
             {
-                GameObject rectangle = Instantiate(nomalmagumeto, center, Quaternion.Euler(0, 0, angle));
-                rectangle.transform.localScale = new Vector3(distance, 0.3f, 1); // Adjust the scale as needed
-                rectangle.GetComponent<maguneto2>().CanDestroy = true;
+
+                
             }
             else
             {
-                
+                GameObject rectangle = Instantiate(nomalmagumeto, center, Quaternion.Euler(0, 0, angle));
+                rectangle.transform.localScale = new Vector3(distance, 0.3f, 1); // Adjust the scale as needed
+                maguneto2 maguneto2 = rectangle.GetComponent<maguneto2>();
+                maguneto2.CanDestroy = true;
+                if (setdouble == true)
+                {
+                    maguneto2.power = maguneto2.power * 2;
+                    rectangle.GetComponent<Renderer>().material = nomal_2material;
+                }
             }
         }
         if(isarund == true)
         {
-            if (PlayerControler.MaxWeight * (4/3) >=
-                PlayerControler.weights + distance * arundmagumeto.transform.localScale.y)
+            float PLweight = PlayerControler.weights;
+            if (PlayerControler.MaxWeight * 1.5f <=
+                PLweight + distance * arundmagumeto.transform.localScale.y)
+            {
+                
+            }
+            else
             {
                 GameObject rectangle = Instantiate(arundmagumeto, center, Quaternion.Euler(0, 0, angle));
-                rectangle.transform.localScale = new Vector3(distance, 0.3f, 1); // Adjust the scale as needed
-                rectangle.GetComponent<maguneto2>().CanDestroy = true;
+                rectangle.transform.localScale = new Vector3(distance, 0.6f, 1); // Adjust the scale as needed
+                maguneto2 maguneto2 = rectangle.GetComponent<maguneto2>();
+                maguneto2.CanDestroy = true;
+                if (setdouble == true)
+                {
+                    maguneto2.power = maguneto2.power * 2;
+                    rectangle.GetComponent<barmagnet>().power *= 2;
+                    rectangle.gameObject.GetComponent<Renderer>().material = around_2material;
+                }
+
             }
         }
     }
@@ -114,6 +138,7 @@ public class instantiatemagumeto : MonoBehaviour
         firstPoint = Vector3.zero;
         secondPoint = Vector3.zero;
         firstPointSet = false;
+        setdouble = false;
     }
     public void Onarund()//全体版選択
     {
@@ -122,8 +147,27 @@ public class instantiatemagumeto : MonoBehaviour
         firstPoint = Vector3.zero;
         secondPoint = Vector3.zero;
         firstPointSet = false;
+        setdouble = false;
     }
 
+    public void doublepowernomal()
+    {
+        setdouble = true;
+        isnomal = true;
+        isarund = false;
+        firstPoint = Vector3.zero;
+        secondPoint = Vector3.zero;
+        firstPointSet = false;
+    }
+    public void doublepowerarund()
+    {
+        setdouble = true;
+        isnomal = false;
+        isarund = true;
+        firstPoint = Vector3.zero;
+        secondPoint = Vector3.zero;
+        firstPointSet = false;
+    }
     public void serectcansel()
     {
         isnomal = false;
@@ -131,5 +175,6 @@ public class instantiatemagumeto : MonoBehaviour
         firstPoint = Vector3.zero;
         secondPoint = Vector3.zero;
         firstPointSet = false;
+        setdouble = false;
     }
 }

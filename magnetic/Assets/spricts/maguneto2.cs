@@ -11,7 +11,7 @@ public class maguneto2 : MonoBehaviour
     private Rigidbody rb;
     public Vector3 localForceDirection = Vector3.forward;
 
-    [SerializeField] public float power;
+    [SerializeField] public float power = 47.75f;
     Vector3 originalPosition;
     Vector3 originalRotation;
     bool hasreset = false;
@@ -33,10 +33,18 @@ public class maguneto2 : MonoBehaviour
         rb = gameObject.GetComponent<Rigidbody>();
         rb.useGravity = false;
         //このオブジェクトの体積を計算して、その値をPlayerControlerのweightsに加算する 
-        volume = transform.localScale.x * transform.localScale.y * transform.localScale.z;
-        PlayerControler = Player.GetComponent<PlayerControler>();
-        PlayerControler.weights += volume * 5;
-        print(volume);
+        if (CanDestroy == true)
+        {
+            volume = transform.localScale.x * transform.localScale.y * transform.localScale.z;
+            PlayerControler = Player.GetComponent<PlayerControler>();
+            if (power == 95.5f)
+            {
+                PlayerControler.weights += volume * 10;
+            }
+            PlayerControler.weights += volume * 5;
+            print(volume);
+        }
+        rb.freezeRotation = true;
         
     }
 
@@ -53,6 +61,7 @@ public class maguneto2 : MonoBehaviour
             }
             rb.useGravity = true;
             hasreset = false;
+            rb.freezeRotation = false;
             Vector3 Vpoint1 = pint1.position;
             Vector3 Vpoint2 = pint2.position;
             Vector3 worldForceDirection = transform.TransformDirection(localForceDirection);
@@ -84,7 +93,10 @@ public class maguneto2 : MonoBehaviour
             if(hasreset == false)
             {
                 transform.position = originalPosition;
-                transform.eulerAngles = originalRotation;
+                rb.velocity = Vector3.zero;
+                transform.eulerAngles = new Vector3(0, 0, originalRotation.z);
+                rb.velocity = Vector3.zero;
+                rb.freezeRotation = true;
                 hasreset = true;
                 hasrecodeposition = false;
             }
@@ -92,10 +104,16 @@ public class maguneto2 : MonoBehaviour
     }
     private void OnTriggerStay(Collider other)
     {
-        overlapping = true;
+        if (PlayerControler.Playing == false)
+        {
+            overlapping = true;
+        }
     }
     private void OnTriggerExit(Collider other)
     {
-        overlapping = false;
+        if (PlayerControler.Playing == false)
+        {
+            overlapping = false;
+        }
     }
 }

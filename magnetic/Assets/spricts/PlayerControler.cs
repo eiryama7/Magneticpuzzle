@@ -124,6 +124,7 @@ public class PlayerControler : MonoBehaviour
         {
             if(MoveingObject.GetComponent<maguneto2>().CanDestroy == true)
             {
+                weights -= MoveingObject.transform.localScale.x * MoveingObject.transform.localScale.y * MoveingObject.transform.localScale.z * 5;
                 Destroy(MoveingObject);
             }
         }
