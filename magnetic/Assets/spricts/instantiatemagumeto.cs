@@ -29,11 +29,6 @@ public class instantiatemagumeto : MonoBehaviour
         {
             serectcansel();
         }
-        if(Input.GetKeyDown(KeyCode.P))
-        {
-            Onnomal();
-        }
-
         if (Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.LeftControl))
         {
             cantinuousinstantiate = true;

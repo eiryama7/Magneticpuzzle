@@ -22,6 +22,7 @@ public class PlayerControler : MonoBehaviour
     public static float MaxWeight = 15;
     public TextMeshProUGUI weightText;
     [SerializeField] float sensitiveZoom = 2f;
+    [SerializeField] private GameObject pauseMenu;
     private void Awake()
     {
         weights = 0;
@@ -34,6 +35,8 @@ public class PlayerControler : MonoBehaviour
         MoveingObject = null;
         weightText.text = weights.ToString("F2") + "/ " + MaxWeight + "kg";
         cam = GetComponent<Camera>();
+        pauseMenu.SetActive(false);
+        Time.timeScale = 1;
     }
 
     // Update is called once per frame
@@ -149,6 +152,11 @@ public class PlayerControler : MonoBehaviour
         {
             weightText.text = "<color=#ff0000>" + weights.ToString("F2") + "</color>" + "/" + MaxWeight + "kg</color>";
         }
+
+        if (Input.GetKeyDown(KeyCode.P))
+        {
+            Buttonpause();
+        }
     }
     private void FixedUpdate()
     {
@@ -214,5 +222,15 @@ public class PlayerControler : MonoBehaviour
     public void Buttonstop()
     {
         Stoping();
+    }
+    public void Buttonpause()
+    {
+        Time.timeScale = 0;
+        pauseMenu.SetActive(true);
+    }
+    public void Buttonresume()
+    {
+        Time.timeScale = 1;
+        pauseMenu.SetActive(false);
     }
 }
