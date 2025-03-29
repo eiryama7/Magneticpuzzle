@@ -27,6 +27,7 @@ public class maguneto2 : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        Player = GameObject.Find("MainCamera");
         float volume = 0;
         originalPosition = transform.position;
         originalRotation = transform.eulerAngles;
@@ -41,7 +42,10 @@ public class maguneto2 : MonoBehaviour
             {
                 PlayerControler.weights += volume * 10;
             }
-            PlayerControler.weights += volume * 5;
+            else
+            {
+                PlayerControler.weights += volume * 5;
+            }
             print(volume);
         }
         rb.freezeRotation = true;
@@ -99,19 +103,21 @@ public class maguneto2 : MonoBehaviour
                 rb.freezeRotation = true;
                 hasreset = true;
                 hasrecodeposition = false;
+                overlapping = false;
             }
         }
     }
     private void OnTriggerStay(Collider other)
     {
-        if (PlayerControler.Playing == false)
+        //if (PlayerControler.Playing == false)
         {
             overlapping = true;
+            print("重なってる");
         }
     }
     private void OnTriggerExit(Collider other)
     {
-        if (PlayerControler.Playing == false)
+        //if (PlayerControler.Playing == false)
         {
             overlapping = false;
         }

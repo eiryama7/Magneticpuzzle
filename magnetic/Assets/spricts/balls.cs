@@ -8,6 +8,8 @@ public class balls : MonoBehaviour
     Vector3 originalPosition;
     Vector3 originalRotation;
     bool hasreset = false;
+
+    private beachball _beachball;
     // Start is called before the first frame update
     void Start()
     {
@@ -15,6 +17,12 @@ public class balls : MonoBehaviour
         originalRotation = transform.eulerAngles;
         rb = gameObject.GetComponent<Rigidbody>();
         rb.useGravity = false;
+        rb.freezeRotation = true;
+        if (this.gameObject.tag == "beachball")
+        {
+            _beachball = gameObject.GetComponent<beachball>();
+            _beachball.localGravity = new Vector3(0, 0, 0);
+        }
     }
 
     // Update is called once per frame
@@ -24,10 +32,20 @@ public class balls : MonoBehaviour
         {
             rb.useGravity = true;
             hasreset = false;
+            if (_beachball != null)
+            {
+                _beachball.localGravity = new Vector3(0, -5.5f, 0);
+            }
+            rb.freezeRotation = false;
         }
         else
         {
             rb.useGravity = false;
+            rb.freezeRotation = true;
+            if (_beachball != null)
+            {
+                _beachball.localGravity = new Vector3(0, 0, 0);
+            }
             rb.velocity = Vector3.zero;
             if(hasreset == false)
             {
