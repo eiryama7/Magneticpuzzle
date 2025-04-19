@@ -14,8 +14,24 @@ public class instantiatemagumeto : MonoBehaviour
     public GameObject arundmagumeto;
     bool cantinuousinstantiate = false;
     bool setdouble = false;
+    [SerializeField] float UIdistance = 0.075f;
     [SerializeField] Material around_2material;
     [SerializeField] Material nomal_2material;
+    [Header("ボタンゲームオブエクト")]
+    [SerializeField] GameObject around_button;
+    [SerializeField] GameObject nomal_button;
+    [SerializeField] GameObject around_button_2;
+    [SerializeField] GameObject nomal_button_2;
+    [Header("ノーマルボタンスプライン")]
+    [SerializeField] private Sprite nomal_button_sprite;
+    [SerializeField] private Sprite arund_button_sprite;
+    [SerializeField] private Sprite nomal_button_2_sprite;
+    [SerializeField] private Sprite arund_button_2_sprite;
+    [Header("選択時ボタン")]
+    [SerializeField] Sprite selectnormal;
+    [SerializeField] Sprite selectarund;
+    [SerializeField] Sprite selectnormal_2;
+    [SerializeField] Sprite selectarund_2;
     // Start is called before the first frame update
     void Start()
     {
@@ -25,6 +41,8 @@ public class instantiatemagumeto : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        Ray toray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        Debug.DrawRay(toray.origin, toray.direction * 100, Color.red);
         if(Input.GetKey(KeyCode.Escape))
         {
             serectcansel();
@@ -128,43 +146,89 @@ public class instantiatemagumeto : MonoBehaviour
 
     public void Onnomal()//ノーマル選択
     {
+        serectcansel(); 
         isnomal = true;
         isarund = false;
-        firstPoint = Vector3.zero;
-        secondPoint = Vector3.zero;
         firstPointSet = false;
         setdouble = false;
+        nomal_button.GetComponent<UnityEngine.UI.Image>().sprite = selectnormal;
+        RectTransform rect = nomal_button.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(rect.anchorMin.x - UIdistance, rect.anchorMin.y);
+        rect.anchorMax = new Vector2(rect.anchorMax.x + UIdistance, rect.anchorMax.y);
     }
     public void Onarund()//全体版選択
     {
+        serectcansel();
         isnomal = false;
         isarund = true;
-        firstPoint = Vector3.zero;
-        secondPoint = Vector3.zero;
         firstPointSet = false;
         setdouble = false;
+        around_button.GetComponent<UnityEngine.UI.Image>().sprite = selectarund;
+        RectTransform rect = around_button.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(rect.anchorMin.x - UIdistance, rect.anchorMin.y - UIdistance * 0.33f);
+        rect.anchorMax = new Vector2(rect.anchorMax.x + UIdistance, rect.anchorMax.y + UIdistance * 0.33f);
     }
 
     public void doublepowernomal()
     {
+        serectcansel();
         setdouble = true;
         isnomal = true;
         isarund = false;
-        firstPoint = Vector3.zero;
-        secondPoint = Vector3.zero;
         firstPointSet = false;
+        nomal_button_2.GetComponent<UnityEngine.UI.Image>().sprite = selectnormal_2;
+        RectTransform rect = nomal_button_2.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(rect.anchorMin.x - UIdistance, rect.anchorMin.y);
+        rect.anchorMax = new Vector2(rect.anchorMax.x + UIdistance, rect.anchorMax.y);
     }
     public void doublepowerarund()
     {
+        serectcansel();
         setdouble = true;
         isnomal = false;
         isarund = true;
-        firstPoint = Vector3.zero;
-        secondPoint = Vector3.zero;
         firstPointSet = false;
+        around_button_2.GetComponent<UnityEngine.UI.Image>().sprite = selectarund_2;
+        RectTransform rect = around_button_2.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(rect.anchorMin.x - UIdistance, rect.anchorMin.y - UIdistance * 0.33f);
+        rect.anchorMax = new Vector2(rect.anchorMax.x + UIdistance, rect.anchorMax.y + UIdistance * 0.33f);
     }
     public void serectcansel()
     {
+        if (isnomal == true)
+        {
+            if (setdouble == true)
+            {
+                nomal_button_2.GetComponent<UnityEngine.UI.Image>().sprite = nomal_button_2_sprite;
+                RectTransform rect = nomal_button_2.GetComponent<RectTransform>();
+                rect.anchorMin = new Vector2(rect.anchorMin.x + UIdistance, rect.anchorMin.y);
+                rect.anchorMax = new Vector2(rect.anchorMax.x - UIdistance, rect.anchorMax.y);
+            }
+            else
+            {
+                nomal_button.GetComponent<UnityEngine.UI.Image>().sprite = nomal_button_sprite;
+                RectTransform rect = nomal_button.GetComponent<RectTransform>();
+                rect.anchorMin = new Vector2(rect.anchorMin.x + UIdistance, rect.anchorMin.y);
+                rect.anchorMax = new Vector2(rect.anchorMax.x - UIdistance, rect.anchorMax.y);
+            }
+        }
+        if (isarund == true)
+        {
+            if (setdouble == true)
+            {
+                around_button_2.GetComponent<UnityEngine.UI.Image>().sprite = arund_button_2_sprite;
+                RectTransform rect = around_button_2.GetComponent<RectTransform>();
+                rect.anchorMin = new Vector2(rect.anchorMin.x + UIdistance, rect.anchorMin.y + UIdistance * 0.33f);
+                rect.anchorMax = new Vector2(rect.anchorMax.x - UIdistance, rect.anchorMax.y - UIdistance * 0.33f);
+            }
+            else
+            {
+                around_button.GetComponent<UnityEngine.UI.Image>().sprite = arund_button_sprite;
+                RectTransform rect = around_button.GetComponent<RectTransform>();
+                rect.anchorMin = new Vector2(rect.anchorMin.x + UIdistance, rect.anchorMin.y + UIdistance * 0.33f);
+                rect.anchorMax = new Vector2(rect.anchorMax.x - UIdistance, rect.anchorMax.y - UIdistance * 0.33f);
+            }
+        }
         isnomal = false;
         isarund = false;
         firstPoint = Vector3.zero;

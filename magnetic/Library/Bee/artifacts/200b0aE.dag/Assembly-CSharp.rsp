@@ -367,6 +367,7 @@
 "Assets/spricts/magneto.cs"
 "Assets/spricts/maguneto2.cs"
 "Assets/spricts/PlayerControler.cs"
+"Assets/spricts/scoresend.cs"
 "Assets/spricts/Title.cs"
 "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark01.cs"
 "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark01_UGUI.cs"

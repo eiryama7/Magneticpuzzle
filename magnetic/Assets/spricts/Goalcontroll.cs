@@ -29,6 +29,10 @@ public class Goalcontroll : MonoBehaviour
     [SerializeField] public Sprite hoshiImageiitro;
     [SerializeField] private GameObject[] hosiImages;
     // Start is called before the first frame update
+    [SerializeField] int stagenunber;
+    [SerializeField] TextMeshProUGUI stagenunberText;
+    [SerializeField] GameObject rankingUI;
+    bool isgoal = false;
     void Start()
     {
         goalCount = 0;
@@ -36,6 +40,8 @@ public class Goalcontroll : MonoBehaviour
         countdownText.text = null;
         resultUI.SetActive(false);
         camerafilm.SetActive(false);
+        rankingUI.SetActive(false);
+        stagenunberText.text = SceneManager.GetActiveScene().name;
     }
 
     // Update is called once per frame
@@ -48,33 +54,41 @@ public class Goalcontroll : MonoBehaviour
             countdownText.text = countdown.ToString("F1");
             if (countdown <= 0)
             {
+                if (isgoal == false)
+                {
+                    resultUI.SetActive(true);
+                    isgoal = true;
+                }
                 countdownText.text = null;
-                resultUI.SetActive(true);
                 camerafilm.SetActive(true);
                 Time.timeScale = 0;
                 float weight = PlayerControler.weights;
                 float maxWeight = PlayerControler.MaxWeight;
+                print(weight + " " + maxWeight);
                 if (weight < maxWeight / 2)
                 {
-                    for(int i = 0; i < MaxBalls; i++)
+                    print("星3" );
+                    for(int i = 0; i < 3; i++)
                     {
                         hosiImages[i].GetComponent<UnityEngine.UI.Image>().sprite = hoshiImageiitro;
                     }
                 }
                 else if(weight < maxWeight * 0.75f)
                 {
-                    for(int i = 0; i < MaxBalls - 1; i++)
+                    print("星2");
+                    for(int i = 0; i < 2; i++)
                     {
                         hosiImages[i].GetComponent<UnityEngine.UI.Image>().sprite = hoshiImageiitro;
                     }
                 }
                 else if (weight < maxWeight)
                 {
+                    print("星1");
                     hosiImages[0].GetComponent<UnityEngine.UI.Image>().sprite = hoshiImageiitro;
                 }
                 else
                 {
-                    
+                    print("星0");
                 }
                 //ゴールに関する処理
             }
@@ -140,7 +154,31 @@ public class Goalcontroll : MonoBehaviour
         Time.timeScale = 1;
         countdown = 3f;
         goalCount = 0;
+        isgoal = false;
         goalCountText.text = goalCount.ToString() + "/" + MaxBalls.ToString();
     }
-    
+    public void nextstage()
+    {
+        Time.timeScale = 1;
+        countdown = 3f;
+        if (stagenunber != 6)
+        {
+            SceneManager.LoadScene("1-" + (stagenunber + 1).ToString());
+        }
+        else
+        {
+            Gotitle();
+        }
+    }
+    public void ranking()
+    {
+        rankingUI.SetActive(true);
+        resultUI.SetActive(false);
+    }
+
+    public void result()
+    {
+        rankingUI.SetActive(false);
+        resultUI.SetActive(true);
+    }
 }

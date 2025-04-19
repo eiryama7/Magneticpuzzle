@@ -14,9 +14,10 @@ GameObject:
   - component: {fileID: 8619441062429221738}
   - component: {fileID: 1899465359049775622}
   - component: {fileID: 2411476257532147350}
+  - component: {fileID: 3524463086045223915}
   m_Layer: 0
   m_Name: beachball
-  m_TagString: Player
+  m_TagString: beachball
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -29,8 +30,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3243486334905442128}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6.293, y: 5.8, z: 1.1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -7.85, y: 4.95, z: 1}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -132,7 +133,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 0
+  m_Constraints: 8
   m_CollisionDetection: 0
 --- !u!114 &2411476257532147350
 MonoBehaviour:
@@ -148,3 +149,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rb: {fileID: 0}
   localGravity: {x: 0, y: -5.5, z: 0}
+--- !u!114 &3524463086045223915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3243486334905442128}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 043df5782a15040bdb82931c49d4aaae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
