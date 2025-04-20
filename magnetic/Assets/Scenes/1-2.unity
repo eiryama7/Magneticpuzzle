@@ -2060,8 +2060,21 @@ MonoBehaviour:
   isarund: 0
   nomalmagumeto: {fileID: 1785814230334730152, guid: 9c4040d3a24bf4b06bfe2681bfac27d1, type: 3}
   arundmagumeto: {fileID: 8762219850793085544, guid: 51d23f75ce73743eca952550b01896af, type: 3}
+  UIdistance: 0.075
   around_2material: {fileID: 2100000, guid: 02514cf59434249aa953514a1be84343, type: 2}
   nomal_2material: {fileID: 2100000, guid: 3f664e334adbd4128b32456e551954f7, type: 2}
+  around_button: {fileID: 1960938538}
+  nomal_button: {fileID: 1421703326}
+  around_button_2: {fileID: 797928920}
+  nomal_button_2: {fileID: 1779387658}
+  nomal_button_sprite: {fileID: 21300000, guid: b5363512025464996b99fa5343ea267a, type: 3}
+  arund_button_sprite: {fileID: 21300000, guid: 2c88ba24c8ad247d498f485e18f53c20, type: 3}
+  nomal_button_2_sprite: {fileID: 21300000, guid: 904a1fc2f43234718bf40b4431e171f6, type: 3}
+  arund_button_2_sprite: {fileID: 21300000, guid: f765f454030a040f2969c85cdd1ff81c, type: 3}
+  selectnormal: {fileID: 21300000, guid: 6bd07bb5c9af74fb7997078a3f686ace, type: 3}
+  selectarund: {fileID: 21300000, guid: 5ded7dd17f7404138b7d22608d0c0399, type: 3}
+  selectnormal_2: {fileID: 21300000, guid: 5eba39e737b6a43be88597c743e1f41d, type: 3}
+  selectarund_2: {fileID: 21300000, guid: 7179e7d624f9a49b7904493380885284, type: 3}
 --- !u!1 &965393422
 GameObject:
   m_ObjectHideFlags: 0

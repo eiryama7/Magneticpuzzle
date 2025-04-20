@@ -40,6 +40,7 @@ public class RankingSystem : MonoBehaviour
     public void LoadMaxScore()
     {
         StartCoroutine(netscore());
+        //StartCoroutine(getScore());
         yourScoreText.text = "あなたのスコア: " + PlayerControler.weights.ToString("F2") + "/" + PlayerControler.MaxWeight + "kg";
     }
 
@@ -102,6 +103,24 @@ public class RankingSystem : MonoBehaviour
               {
                 Debug.LogError($"送信失敗: {www.error} (コード: {www.responseCode})");
               }
+       }
+   }
+
+   public IEnumerator getScore()
+   {
+       using (UnityWebRequest www = UnityWebRequest.Get("https://eiryama7.xsrv.jp/get_score2.php"))
+       {
+           yield return www.SendWebRequest();
+           if (www.result == UnityWebRequest.Result.Success)
+           {
+               string data = www.downloadHandler.text;
+               string decodedData = System.Web.HttpUtility.HtmlDecode(data);
+               Debug.Log(decodedData);
+           }
+           else
+           {
+               Debug.LogError("エラー: " + www.error);
+           }
        }
    }
    private void testdecode(string jsonData)

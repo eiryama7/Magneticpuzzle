@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!181963792 &2655988077585873504
+Preset:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: instantiatemagumeto
+  m_TargetType:
+    m_NativeTypeID: 114
+    m_ManagedTypePPtr: {fileID: 11500000, guid: 814c3124a033d4c7aa7794cc7ee89c9d, type: 3}
+    m_ManagedTypeFallback: 
+  m_Properties:
+  - target: {fileID: 0}
+    propertyPath: m_Enabled
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: m_EditorHideFlags
+    value: 0
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: m_EditorClassIdentifier
+    value: 
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: isnomal
+    value: 0
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: isarund
+    value: 0
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: nomalmagumeto
+    value: 
+    objectReference: {fileID: 1785814230334730152, guid: 9c4040d3a24bf4b06bfe2681bfac27d1, type: 3}
+  - target: {fileID: 0}
+    propertyPath: arundmagumeto
+    value: 
+    objectReference: {fileID: 8762219850793085544, guid: 51d23f75ce73743eca952550b01896af, type: 3}
+  - target: {fileID: 0}
+    propertyPath: UIdistance
+    value: 0.075
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: around_2material
+    value: 
+    objectReference: {fileID: 2100000, guid: 02514cf59434249aa953514a1be84343, type: 2}
+  - target: {fileID: 0}
+    propertyPath: nomal_2material
+    value: 
+    objectReference: {fileID: 2100000, guid: 3f664e334adbd4128b32456e551954f7, type: 2}
+  - target: {fileID: 0}
+    propertyPath: around_button
+    value: 
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: nomal_button
+    value: 
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: around_button_2
+    value: 
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: nomal_button_2
+    value: 
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: nomal_button_sprite
+    value: 
+    objectReference: {fileID: 21300000, guid: b5363512025464996b99fa5343ea267a, type: 3}
+  - target: {fileID: 0}
+    propertyPath: arund_button_sprite
+    value: 
+    objectReference: {fileID: 21300000, guid: 2c88ba24c8ad247d498f485e18f53c20, type: 3}
+  - target: {fileID: 0}
+    propertyPath: nomal_button_2_sprite
+    value: 
+    objectReference: {fileID: 21300000, guid: 904a1fc2f43234718bf40b4431e171f6, type: 3}
+  - target: {fileID: 0}
+    propertyPath: arund_button_2_sprite
+    value: 
+    objectReference: {fileID: 21300000, guid: f765f454030a040f2969c85cdd1ff81c, type: 3}
+  - target: {fileID: 0}
+    propertyPath: selectnormal
+    value: 
+    objectReference: {fileID: 21300000, guid: 6bd07bb5c9af74fb7997078a3f686ace, type: 3}
+  - target: {fileID: 0}
+    propertyPath: selectarund
+    value: 
+    objectReference: {fileID: 21300000, guid: 5ded7dd17f7404138b7d22608d0c0399, type: 3}
+  - target: {fileID: 0}
+    propertyPath: selectnormal_2
+    value: 
+    objectReference: {fileID: 21300000, guid: 5eba39e737b6a43be88597c743e1f41d, type: 3}
+  - target: {fileID: 0}
+    propertyPath: selectarund_2
+    value: 
+    objectReference: {fileID: 21300000, guid: 7179e7d624f9a49b7904493380885284, type: 3}
+  m_ExcludedProperties: []
