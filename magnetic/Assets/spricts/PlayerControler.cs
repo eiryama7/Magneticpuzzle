@@ -68,7 +68,7 @@ public class PlayerControler : MonoBehaviour
                         {
                             Outline1 outline1 = hit.collider.transform.root.gameObject.AddComponent<Outline1>();
                             outline1.OutlineWidth = 10;
-                            outline1.OutlineColor = Color.red;
+                            outline1.OutlineColor = Color.blue;
                             boxCollider.isTrigger = true;
 
                         }

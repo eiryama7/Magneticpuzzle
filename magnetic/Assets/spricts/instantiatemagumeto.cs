@@ -72,6 +72,7 @@ public class instantiatemagumeto : MonoBehaviour
             Destroy(setingGameObject);
             setingGameObject = null;
             cursorPrefab.SetActive(false);
+            serectcansel();
         }
         if (Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.LeftControl))
         {
