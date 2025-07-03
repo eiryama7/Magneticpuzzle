@@ -108,13 +108,11 @@ public class maguneto2 : MonoBehaviour
         }
     }
     private void OnTriggerStay(Collider other)
-    {
-        //if (PlayerControler.Playing == false)
-        {
-            overlapping = true;
-            print("重なってる" + other.name);
-        }
+    { 
+        overlapping = true;
+        print("重なってる" + other.name);
     }
+
     private void OnTriggerExit(Collider other)
     {
         //if (PlayerControler.Playing == false)

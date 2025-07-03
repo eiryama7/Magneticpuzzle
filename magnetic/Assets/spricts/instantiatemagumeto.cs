@@ -106,13 +106,11 @@ public class instantiatemagumeto : MonoBehaviour
                                 {
                                     if (setdouble == true)
                                     {
-                                        setingGameObject = Instantiate(nomalmagumeto, firstPoint, Quaternion.identity);
-                                        setingGameObject.GetComponent<MeshRenderer>().material = Clearnomal2;
+                                        settingobj(nomalmagumeto, Clearnomal2);
                                     }
                                     else
                                     {
-                                        setingGameObject = Instantiate(nomalmagumeto, firstPoint, Quaternion.identity);
-                                        setingGameObject.GetComponent<MeshRenderer>().material = Claernomal;
+                                        settingobj(nomalmagumeto, Claernomal);
                                     }
                                 }
 
@@ -120,16 +118,13 @@ public class instantiatemagumeto : MonoBehaviour
                                 {
                                     if (setdouble == true)
                                     {
-                                        setingGameObject = Instantiate(arundmagumeto, firstPoint, Quaternion.identity);
-                                        setingGameObject.GetComponent<MeshRenderer>().material = Cleararund2;
+                                        settingobj(arundmagumeto, Cleararund2);
                                     }
                                     else
                                     {
-                                        setingGameObject = Instantiate(arundmagumeto, firstPoint, Quaternion.identity);
-                                        setingGameObject.GetComponent<MeshRenderer>().material = Cleararund;
+                                        settingobj(arundmagumeto, Cleararund);
                                     }
                                 }
-                                setingGameObject.GetComponent<BoxCollider>().enabled = false;
                             }
                         }
                     }
@@ -138,7 +133,10 @@ public class instantiatemagumeto : MonoBehaviour
                         if (hit.transform.tag != "Notouch")
                         {
                             secondPoint = hit.point;
-                            CreateRectangle();
+                            if(setingGameObject.GetComponent<maguneto2>().overlapping == false)
+                            {
+                                CreateRectangle();
+                            }
                             if (cantinuousinstantiate == true)
                             {
                                 firstPointSet = false;
@@ -295,6 +293,15 @@ public class instantiatemagumeto : MonoBehaviour
         RectTransform rect = around_button_2.GetComponent<RectTransform>();
         rect.anchorMin = new Vector2(rect.anchorMin.x - UIdistance, rect.anchorMin.y - UIdistance * 0.33f);
         rect.anchorMax = new Vector2(rect.anchorMax.x + UIdistance, rect.anchorMax.y + UIdistance * 0.33f);
+    }
+
+    public void settingobj(GameObject setingobj,Material color)
+    {
+        setingGameObject = Instantiate(setingobj, firstPoint, Quaternion.identity);
+        BoxCollider setingbox = setingGameObject.GetComponent<BoxCollider>();
+        setingbox.isTrigger = true;
+        setingbox.enabled = true;
+        setingGameObject.GetComponent<MeshRenderer>().material = color;
     }
     public void serectcansel()
     {

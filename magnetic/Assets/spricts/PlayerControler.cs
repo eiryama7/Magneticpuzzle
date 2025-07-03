@@ -26,6 +26,7 @@ public class PlayerControler : MonoBehaviour
     private void Awake()
     {
         weights = 0;
+        
     }
 
     // Start is called before the first frame update
@@ -68,7 +69,7 @@ public class PlayerControler : MonoBehaviour
                         {
                             Outline1 outline1 = hit.collider.transform.root.gameObject.AddComponent<Outline1>();
                             outline1.OutlineWidth = 10;
-                            outline1.OutlineColor = Color.blue;
+                            outline1.OutlineColor = Color.red;
                             boxCollider.isTrigger = true;
 
                         }

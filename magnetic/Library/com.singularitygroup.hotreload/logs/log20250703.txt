@@ -1,0 +1,8 @@
+2025-07-03 23:35:47.305 +09:00 [INF] Hot Reload Server is starting. Do not close this window.
+2025-07-03 23:35:47.404 +09:00 [INF] 
+2025-07-03 23:35:47.482 +09:00 [INF] Initialized user with id: 1EF716F128523F97AE39C86CE822AD6A23C25729836E6D63CF40417B5CA57E5F
+2025-07-03 23:35:48.177 +09:00 [INF] Compiling... (the first time might take a minute, depending on project size)
+2025-07-03 23:35:50.320 +09:00 [INF] Finished compiling in 2s
+2025-07-03 23:35:50.321 +09:00 [INF] 
+2025-07-03 23:35:50.321 +09:00 [INF] Hot Reload Server is ready. Edit code to see updates in unity.
+2025-07-03 23:35:50.321 +09:00 [INF] Keep this window open while using Hot Reload (minimizing is OK)

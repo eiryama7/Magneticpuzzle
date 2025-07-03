@@ -18,13 +18,16 @@ public class barmagnet : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if(PlayerControler.Playing == true)
+        if (this.gameObject.GetComponent<electromagnet>() == null)
         {
-            cc.enabled = true;
-        }
-        else
-        {
-            cc.enabled = false;
+            if(PlayerControler.Playing == true)
+            {
+                cc.enabled = true;
+            }
+            else
+            {
+                cc.enabled = false;
+            }
         }
     }
     private void OnTriggerStay(Collider other)

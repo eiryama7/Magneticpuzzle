@@ -1,0 +1,193 @@
+2025-06-22 11:40:09.812 +09:00 [INF] Hot Reload Server is starting. Do not close this window.
+2025-06-22 11:40:09.914 +09:00 [INF] 
+2025-06-22 11:40:10.021 +09:00 [INF] Initialized user with id: 1EF716F128523F97AE39C86CE822AD6A23C25729836E6D63CF40417B5CA57E5F
+2025-06-22 11:40:10.828 +09:00 [INF] Compiling... (the first time might take a minute, depending on project size)
+2025-06-22 11:40:13.140 +09:00 [INF] Finished compiling in 2s
+2025-06-22 11:40:13.142 +09:00 [INF] 
+2025-06-22 11:40:13.142 +09:00 [INF] Hot Reload Server is ready. Edit code to see updates in unity.
+2025-06-22 11:40:13.142 +09:00 [INF] Keep this window open while using Hot Reload (minimizing is OK)
+2025-06-22 12:18:56.322 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs
+2025-06-22 12:18:56.337 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 12:18:56.338 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 12:19:02.544 +09:00 [INF] Hot Reloading CreateRectangle in instantiatemagumeto.cs  - Assembly-CSharp (5702ms)
+2025-06-22 12:19:14.658 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs
+2025-06-22 12:19:14.667 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 12:19:14.674 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 12:19:16.820 +09:00 [INF] Hot Reloading CreateRectangle in instantiatemagumeto.cs  - Assembly-CSharp (1899ms)
+2025-06-22 12:19:39.385 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs
+2025-06-22 12:19:39.386 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 12:19:39.386 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 12:19:40.080 +09:00 [INF] Hot Reloading CreateRectangle in instantiatemagumeto.cs  - Assembly-CSharp (508ms)
+2025-06-22 12:21:15.121 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/PlayerControler.cs
+2025-06-22 12:21:15.123 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/PlayerControler.cs~
+2025-06-22 12:21:15.123 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/PlayerControler.cs~
+2025-06-22 12:21:15.993 +09:00 [INF] Hot Reloading Update in PlayerControler.cs  - Assembly-CSharp (695ms)
+2025-06-22 12:22:32.560 +09:00 [INF] Detected Renamed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/prefab/nomalnaguneto/maguneto (_2).prefab
+2025-06-22 12:22:33.259 +09:00 [INF] Detected Renamed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/prefab/nomalnaguneto/maguneto (_2).prefab
+2025-06-22 12:22:34.928 +09:00 [INF] Detected Renamed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/prefab/nomalnaguneto/maguneto (_2).prefab
+2025-06-22 12:22:35.489 +09:00 [INF] Detected Renamed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/prefab/nomalnaguneto/maguneto (_2).prefab
+2025-06-22 12:24:15.935 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs
+2025-06-22 12:24:15.936 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 12:24:15.936 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 12:24:16.815 +09:00 [INF] Hot Reloading Update in instantiatemagumeto.cs  - Assembly-CSharp (773ms)
+2025-06-22 13:38:19.887 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs
+2025-06-22 13:38:19.890 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs~
+2025-06-22 13:38:19.890 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs~
+2025-06-22 13:38:22.013 +09:00 [INF] Scripts have compile errors: /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs(115,40): error CS1002: ; expected
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs(115,40): error CS1513: } expected
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs(117,5): error CS0106: The modifier 'private' is not valid for this item
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs(124,2): error CS1513: } expected
+2025-06-22 13:39:39.167 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs
+2025-06-22 13:39:39.169 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs~
+2025-06-22 13:39:39.170 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs~
+2025-06-22 13:39:39.653 +09:00 [INF] Hot Reloading OnTriggerStay in maguneto2.cs  - Assembly-CSharp (265ms)
+2025-06-22 13:42:45.350 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs
+2025-06-22 13:42:45.356 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs~
+2025-06-22 13:42:45.358 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs~
+2025-06-22 13:42:46.460 +09:00 [INF] Scripts have compile errors: /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs(116,5): error CS1585: Member modifier 'private' must precede the member type and name
+2025-06-22 13:43:13.651 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs
+2025-06-22 13:43:13.651 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs~
+2025-06-22 13:43:13.651 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs~
+2025-06-22 13:47:16.041 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs
+2025-06-22 13:47:16.046 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 13:47:16.046 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 13:47:16.748 +09:00 [INF] Hot Reloading Update in instantiatemagumeto.cs  - Assembly-CSharp (490ms)
+2025-06-22 13:50:05.146 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs
+2025-06-22 13:50:05.148 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs~
+2025-06-22 13:50:05.148 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/maguneto2.cs~
+2025-06-22 13:55:56.705 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs
+2025-06-22 13:55:56.706 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 13:55:56.707 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 13:55:57.130 +09:00 [INF] Hot Reloading Update in instantiatemagumeto.cs  - Assembly-CSharp (398ms)
+2025-06-22 13:58:34.603 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs
+2025-06-22 13:58:34.604 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 13:58:34.604 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 13:58:35.080 +09:00 [INF] Hot Reloading Update in instantiatemagumeto.cs  - Assembly-CSharp (343ms)
+2025-06-22 13:59:25.049 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs
+2025-06-22 13:59:25.050 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 13:59:25.050 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 13:59:25.524 +09:00 [INF] Hot Reloading Update in instantiatemagumeto.cs  - Assembly-CSharp (301ms)
+2025-06-22 14:03:17.727 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs
+2025-06-22 14:03:17.729 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 14:03:17.730 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 14:03:18.281 +09:00 [INF] Hot Reloading Update in instantiatemagumeto.cs  - Assembly-CSharp (349ms)
+2025-06-22 14:09:30.448 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs
+2025-06-22 14:09:30.449 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 14:09:30.449 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/instantiatemagumeto.cs~
+2025-06-22 14:09:31.448 +09:00 [INF] Hot Reloading Update in instantiatemagumeto.cs  - Assembly-CSharp (773ms)
+2025-06-22 14:13:27.315 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/PlayerControler.cs
+2025-06-22 14:13:27.316 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/PlayerControler.cs~
+2025-06-22 14:13:27.316 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/PlayerControler.cs~
+2025-06-22 14:13:27.923 +09:00 [INF] Hot Reloading .ctor in PlayerControler.cs  - Assembly-CSharp (484ms)
+2025-06-22 14:13:35.766 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/PlayerControler.cs
+2025-06-22 14:13:35.766 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/PlayerControler.cs~
+2025-06-22 14:13:35.766 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/PlayerControler.cs~
+2025-06-22 14:15:41.040 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/PlayerControler.cs
+2025-06-22 14:15:41.041 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/PlayerControler.cs~
+2025-06-22 14:15:41.041 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/PlayerControler.cs~
+2025-06-22 14:19:21.638 +09:00 [INF] Detected Renamed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/Scenes/1-1.unity
+2025-06-22 14:19:26.153 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/Scenes/1-6 1.unity
+2025-06-22 14:19:26.154 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/Scenes/1-6 1.unity.meta
+2025-06-22 14:19:32.336 +09:00 [INF] Compiling...
+2025-06-22 14:19:33.035 +09:00 [INF] Finished compiling in 0s
+2025-06-22 14:19:33.757 +09:00 [INF] Detected Renamed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/Scenes/1-.unity
+2025-06-22 14:19:33.758 +09:00 [INF] Detected Renamed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/Scenes/1-.unity.meta
+2025-06-22 14:19:38.311 +09:00 [INF] Detected Renamed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/Scenes/1-7.unity
+2025-06-22 14:19:38.311 +09:00 [INF] Detected Renamed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/Scenes/1-7.unity.meta
+2025-06-22 14:21:14.988 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:21:14.988 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:21:14.989 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs.meta
+2025-06-22 14:21:15.013 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs.meta
+2025-06-22 14:21:15.013 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs.meta
+2025-06-22 14:21:15.174 +09:00 [WRN] File is not part of any project: /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:21:19.415 +09:00 [INF] Compiling...
+2025-06-22 14:21:20.470 +09:00 [INF] Finished compiling in 1s
+2025-06-22 14:22:56.839 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:22:56.842 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:22:56.842 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:23:50.047 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:23:50.058 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:23:50.059 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:23:50.437 +09:00 [INF] Hot Reloading startpower in electromagnet.cs  - Assembly-CSharp (272ms)
+2025-06-22 14:26:08.249 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:26:08.249 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:26:08.249 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:26:08.748 +09:00 [INF] Hot Reloading Start, startpower, stoppower in electromagnet.cs  - Assembly-CSharp (346ms)
+2025-06-22 14:26:35.439 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:26:35.447 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:26:35.447 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:26:35.906 +09:00 [INF] Scripts have compile errors: /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs(18,27): error CS1525: Invalid expression term '}'
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs(18,27): error CS1002: ; expected
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs(18,18): error CS1501: No overload for method 'GetKey' takes 0 arguments
+2025-06-22 14:27:19.703 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:27:19.703 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:27:19.703 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:27:20.176 +09:00 [INF] Hot Reloading Update in electromagnet.cs  - Assembly-CSharp (260ms)
+2025-06-22 14:30:06.519 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:30:06.521 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:30:06.521 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:30:07.074 +09:00 [INF] Scripts have compile errors: /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs(11,9): error CS0103: The name 'barMagnet' does not exist in the current context
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs(12,9): error CS0103: The name 'barMagnet' does not exist in the current context
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs(29,9): error CS0103: The name 'barMagnet' does not exist in the current context
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs(33,9): error CS0103: The name 'barMagnet' does not exist in the current context
+2025-06-22 14:30:50.613 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:30:50.616 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:30:50.617 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:30:51.026 +09:00 [INF] Hot Reloading Start, startpower, stoppower in electromagnet.cs  - Assembly-CSharp (261ms)
+2025-06-22 14:31:55.227 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:31:55.228 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:31:55.228 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:31:55.712 +09:00 [INF] Hot Reloading Start in electromagnet.cs  - Assembly-CSharp (222ms)
+2025-06-22 14:33:27.110 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs
+2025-06-22 14:33:27.111 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs~
+2025-06-22 14:33:27.111 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs~
+2025-06-22 14:33:27.478 +09:00 [INF] Hot Reloading Update in barmagnet.cs  - Assembly-CSharp (243ms)
+2025-06-22 14:34:18.877 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs
+2025-06-22 14:34:18.878 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs~
+2025-06-22 14:34:18.878 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs~
+2025-06-22 14:34:19.305 +09:00 [INF] Scripts have compile errors: /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs(34,16): error CS1003: Syntax error, '(' expected
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs(34,16): error CS1002: ; expected
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs(34,16): error CS1525: Invalid expression term '}'
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs(34,16): error CS1002: ; expected
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs(34,16): error CS1026: ) expected
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs(34,16): error CS1525: Invalid expression term '}'
+/Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs(34,16): error CS1002: ; expected
+2025-06-22 14:34:54.050 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs
+2025-06-22 14:34:54.050 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs~
+2025-06-22 14:34:54.050 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs~
+2025-06-22 14:34:54.503 +09:00 [INF] Hot Reloading Update in barmagnet.cs  - Assembly-CSharp (269ms)
+2025-06-22 14:36:13.016 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs
+2025-06-22 14:36:13.017 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs~
+2025-06-22 14:36:13.017 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs~
+2025-06-22 14:36:13.516 +09:00 [INF] Hot Reloading Update in barmagnet.cs  - Assembly-CSharp (275ms)
+2025-06-22 14:37:23.860 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs
+2025-06-22 14:37:23.861 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs~
+2025-06-22 14:37:23.861 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/barmagnet.cs~
+2025-06-22 14:37:24.192 +09:00 [INF] Hot Reloading Update in barmagnet.cs  - Assembly-CSharp (188ms)
+2025-06-22 14:40:11.042 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:40:11.042 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:40:11.042 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:42:26.801 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:42:26.806 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:42:26.807 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:42:27.305 +09:00 [INF] Hot Reloading poweronoff in electromagnet.cs  - Assembly-CSharp (308ms)
+2025-06-22 14:43:09.591 +09:00 [INF] Compiling...
+2025-06-22 14:43:10.162 +09:00 [INF] Finished compiling in 0s
+2025-06-22 14:43:39.554 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:43:39.555 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:43:39.555 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:43:39.864 +09:00 [INF] Hot Reloading poweronoff in electromagnet.cs  - Assembly-CSharp (130ms)
+2025-06-22 14:43:55.544 +09:00 [INF] Compiling...
+2025-06-22 14:43:55.956 +09:00 [INF] Finished compiling in 0s
+2025-06-22 14:47:18.150 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:47:18.152 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:47:18.152 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:48:39.216 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:48:39.217 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:48:39.217 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:48:39.499 +09:00 [INF] Hot Reloading Update in electromagnet.cs  - Assembly-CSharp (258ms)
+2025-06-22 14:50:01.613 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs
+2025-06-22 14:50:01.614 +09:00 [INF] Detected Changed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:50:01.614 +09:00 [INF] Detected Created in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/spricts/electromagnet.cs~
+2025-06-22 14:50:01.984 +09:00 [INF] Hot Reloading Update, poweronoff in electromagnet.cs  - Assembly-CSharp (242ms)
+2025-06-22 15:06:26.031 +09:00 [INF] Detected Renamed in /Users/eiryama7/Unity/Magneticpuzzle/Magneticpuzzle/Magneticpuzzle/magnetic/Assets/Scenes/1-7.unity
