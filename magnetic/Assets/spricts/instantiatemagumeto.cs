@@ -66,7 +66,7 @@ public class instantiatemagumeto : MonoBehaviour
             
         }
 
-        if (Input.GetMouseButtonDown(1))
+        if (Input.GetMouseButtonDown(1))//右クリックキャンセル
         {
             firstPointSet = false;
             Destroy(setingGameObject);

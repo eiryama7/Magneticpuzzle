@@ -1,0 +1,76 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+
+public class GameButtonManeger : MonoBehaviour
+{
+    [Header("ノーマルボタンスプライン")]
+    [SerializeField] private Sprite nomal_button_sprite;
+    [SerializeField] private Sprite arund_button_sprite;
+    [SerializeField] private Sprite nomal_button_2_sprite;
+    [SerializeField] private Sprite arund_button_2_sprite;
+    [Header("選択時ボタン")]
+    [SerializeField] Sprite selectnormal;
+    [SerializeField] Sprite selectarund;
+    [SerializeField] Sprite selectnormal_2;
+    [SerializeField] Sprite selectarund_2;
+    [Header("オブジェクトカラー")] 
+    [SerializeField] private Material Claernomal;
+    [SerializeField] private Material Cleararund;
+    [SerializeField] private Material Clearnomal2;
+    [SerializeField] private Material Cleararund2;
+    
+    GameObject BeforeButton;
+    Sprite BeforeButtonImage;
+    // Start is called before the first frame update
+    void Start()
+    {
+        
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        if (Input.GetMouseButtonDown(1))
+        {
+            CanselButtons();
+        }
+    }
+
+    public void Buttons()
+    {
+        CanselButtons();
+        GameObject OnButton = EventSystem.current.currentSelectedGameObject;
+        UnityEngine.UI.Image button = OnButton.GetComponent<UnityEngine.UI.Image>();
+        GameButtonUI buttonUI = new GameButtonUI(nomal_button_sprite, selectnormal, OnButton.name);
+        if (OnButton.name == "nomal1")
+        {
+            buttonUI = new GameButtonUI(nomal_button_sprite, selectnormal, OnButton.name);
+        }
+        else if (OnButton.name == "nomal2")
+        {
+            buttonUI = new GameButtonUI(nomal_button_2_sprite, selectnormal_2, OnButton.name);
+        }
+        else if (OnButton.name == "around")
+        {
+            buttonUI = new GameButtonUI(arund_button_sprite, selectarund, OnButton.name);
+        }
+        else if (OnButton.name == "around2")
+        {
+            buttonUI = new GameButtonUI(arund_button_2_sprite, selectarund_2, OnButton.name);
+        }
+        BeforeButton = OnButton;
+        BeforeButtonImage = buttonUI.ButtonImage;
+        button.sprite = buttonUI.OnButtonImage;
+    }
+    public void CanselButtons()
+    {
+        if (BeforeButton != null)
+        {
+            BeforeButton.GetComponent<UnityEngine.UI.Image>().sprite = BeforeButtonImage;
+        }
+    }
+}
