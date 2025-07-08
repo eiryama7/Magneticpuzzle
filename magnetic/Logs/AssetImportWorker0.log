@@ -1338,3 +1338,259 @@ AssetImportParameters requested are different than current active one (requested
   custom:video-encoder-webm-vp8: eb34c28f22e8b96e1ab97ce403110664 -> 
   custom:audio-decoder-ogg-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
   custom:audio-encoder-webm-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
+========================================================================
+Received Import Request.
+  Time since last request: 5364.292452 seconds.
+  path: Assets/image
+  artifactKey: Guid(3820cfaae7ad9488bb8224480c740732) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image using Guid(3820cfaae7ad9488bb8224480c740732) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '1eecbea89bd68637ce3f289e8bda4f87') in 0.020978 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 22.681478 seconds.
+  path: Assets/image/Button
+  artifactKey: Guid(e07f7357774d84142857acadc691ebf1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button using Guid(e07f7357774d84142857acadc691ebf1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'd6e2559448addb255822ee3999c2cfbb') in 0.000611 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 3.577760 seconds.
+  path: Assets/image/_2nomal.png
+  artifactKey: Guid(904a1fc2f43234718bf40b4431e171f6) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/_2nomal.png using Guid(904a1fc2f43234718bf40b4431e171f6) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '314f2566e3dff00a7c0a72189c716d58') in 0.108457 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 1.665298 seconds.
+  path: Assets/image/button2.png
+  artifactKey: Guid(0b19edc633623462fad5ab531fa3542a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/button2.png using Guid(0b19edc633623462fad5ab531fa3542a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '886e01556b742cbe6ca34e2e29c32509') in 0.012229 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 0.424607 seconds.
+  path: Assets/image/selecraround.png
+  artifactKey: Guid(5ded7dd17f7404138b7d22608d0c0399) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/selecraround.png using Guid(5ded7dd17f7404138b7d22608d0c0399) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '2fb9818f1b6978cd53856f5e1a4d0457') in 0.010466 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 1.061006 seconds.
+  path: Assets/image/ノーマル2.png
+  artifactKey: Guid(5eba39e737b6a43be88597c743e1f41d) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/ノーマル2.png using Guid(5eba39e737b6a43be88597c743e1f41d) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '58b3c9a2949b5fb0dc766178d22ea231') in 0.011736 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 8.425580 seconds.
+  path: Assets/image/button.png
+  artifactKey: Guid(8644966b9303d40ddbf3d051e856871e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/button.png using Guid(8644966b9303d40ddbf3d051e856871e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'd8d97a45e1fe72b479e201a28dac3d2d') in 0.040902 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 16.501841 seconds.
+  path: Assets/image/Button/Noselect
+  artifactKey: Guid(622c325a733b044338d7f9dfb00c7ee2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/Noselect using Guid(622c325a733b044338d7f9dfb00c7ee2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'e0772ce9d4b75d1cf938ef9bd539d8b5') in 0.000764 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 7.829193 seconds.
+  path: Assets/image/Button/round.png
+  artifactKey: Guid(2c88ba24c8ad247d498f485e18f53c20) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/round.png using Guid(2c88ba24c8ad247d498f485e18f53c20) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '49b15eb3a5ffd1e6a7247244711d046a') in 0.023011 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 12.288570 seconds.
+  path: Assets/image/ますう.png
+  artifactKey: Guid(f5681357dd4864127a72493636c9ff7e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/ますう.png using Guid(f5681357dd4864127a72493636c9ff7e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '950924bc0ca89c40ccc8b62c9817a0f3') in 0.027997 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 6.663501 seconds.
+  path: Assets/image/select
+  artifactKey: Guid(af19b30298492470a88283fd58338232) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/select using Guid(af19b30298492470a88283fd58338232) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'c2459ff593d61d855427dd8db4b7dcb2') in 0.000412 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 20.916191 seconds.
+  path: Assets/new
+  artifactKey: Guid(322d49e98092441058085fa93f898dbb) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/new using Guid(322d49e98092441058085fa93f898dbb) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '293ea2f678844e0a8557320f45ee351a') in 0.002437 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 13.786935 seconds.
+  path: Assets/olad
+  artifactKey: Guid(d42a0f93eb78c4878b705bd2d76cfecf) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/olad using Guid(d42a0f93eb78c4878b705bd2d76cfecf) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '2efd9f0987d458098d95e06f339b1cfc') in 0.001478 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 3.145411 seconds.
+  path: Assets/old
+  artifactKey: Guid(d42a0f93eb78c4878b705bd2d76cfecf) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/old using Guid(d42a0f93eb78c4878b705bd2d76cfecf) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '4fa84de98fab6c5ff3212f13239cac38') in 0.000791 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 10.748582 seconds.
+  path: Assets/image/Button/select/old/selectaround2.png
+  artifactKey: Guid(7179e7d624f9a49b7904493380885284) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/old/selectaround2.png using Guid(7179e7d624f9a49b7904493380885284) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '90c39ae7da37ab8d333f9db2a7356d3f') in 0.047471 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 0.473779 seconds.
+  path: Assets/image/Button/select/old/serectomal.png
+  artifactKey: Guid(1c33accec3aa74088b4e12c55b00a6b2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/old/serectomal.png using Guid(1c33accec3aa74088b4e12c55b00a6b2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '01973b13655b4cf1ea31ba4151107a54') in 0.011052 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 0.171243 seconds.
+  path: Assets/image/Button/select/old/ノーマル.png
+  artifactKey: Guid(6bd07bb5c9af74fb7997078a3f686ace) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/old/ノーマル.png using Guid(6bd07bb5c9af74fb7997078a3f686ace) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '120acbbe332028432cb704337d293438') in 0.009502 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 3.106316 seconds.
+  path: Assets/image/Button/select/new/Nomal_back_select.png
+  artifactKey: Guid(c7515303d39194aecac5200d078ba951) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/new/Nomal_back_select.png using Guid(c7515303d39194aecac5200d078ba951) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '476d6801958a2157626b2aa4c703c1a4') in 0.014184 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 2
+========================================================================
+Received Import Request.
+  Time since last request: 0.504288 seconds.
+  path: Assets/image/Button/select/new/Around2_Back_select.png
+  artifactKey: Guid(4a42642f7fbef4deea7bc5595e31cec2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/new/Around2_Back_select.png using Guid(4a42642f7fbef4deea7bc5595e31cec2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '89304b9f5e4d49c4a573c4720099d640') in 0.005674 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 2
+========================================================================
+Received Import Request.
+  Time since last request: 2.869794 seconds.
+  path: Assets/image/Button/select/new/Around_Back_select.png
+  artifactKey: Guid(7f9a35d33ece04806ba45f3e2dbad441) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/new/Around_Back_select.png using Guid(7f9a35d33ece04806ba45f3e2dbad441) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '2e5ce10c05ad59950ae01c339dbc4342') in 0.010924 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 2
+========================================================================
+Received Import Request.
+  Time since last request: 10.356581 seconds.
+  path: Assets/image/Button/select/new/Around2_Back_select.png
+  artifactKey: Guid(4a42642f7fbef4deea7bc5595e31cec2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/new/Around2_Back_select.png using Guid(4a42642f7fbef4deea7bc5595e31cec2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '350f7716d7b0175d24c1712e4b1f30de') in 0.025428 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 0.560748 seconds.
+  path: Assets/image/Button/select/new/Around_Back_select.png
+  artifactKey: Guid(7f9a35d33ece04806ba45f3e2dbad441) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/new/Around_Back_select.png using Guid(7f9a35d33ece04806ba45f3e2dbad441) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'fc29248ed5e90fa99db5c617262a87dd') in 0.012478 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 0.653340 seconds.
+  path: Assets/image/Button/select/new/Nomal2_Back_select.png
+  artifactKey: Guid(04722c363307543e9a1ce54a5a9e98c4) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/new/Nomal2_Back_select.png using Guid(04722c363307543e9a1ce54a5a9e98c4) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '0c00f491a0126b065295fc1183319708') in 0.009868 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 1.090403 seconds.
+  path: Assets/image/Button/select/new/Nomal_back_select.png
+  artifactKey: Guid(c7515303d39194aecac5200d078ba951) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/new/Nomal_back_select.png using Guid(c7515303d39194aecac5200d078ba951) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '1fbc07f721c7e41e17057922e9b9ae46') in 0.011284 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 308.583891 seconds.
+  path: Assets/image/Button/select/new/Around2_select.png
+  artifactKey: Guid(7e6898e4ee8094a90a1340ecc2ac06f5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/new/Around2_select.png using Guid(7e6898e4ee8094a90a1340ecc2ac06f5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '840b69bab142318bccf7250ed805b9d9') in 0.042221 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 2
+========================================================================
+Received Import Request.
+  Time since last request: 6.861634 seconds.
+  path: Assets/image/Button/select/new/Around2_select.png
+  artifactKey: Guid(7e6898e4ee8094a90a1340ecc2ac06f5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/new/Around2_select.png using Guid(7e6898e4ee8094a90a1340ecc2ac06f5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '3d8e8809e0b27427db325a1804756b3e') in 0.021268 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 0.303871 seconds.
+  path: Assets/image/Button/select/new/Nomal2_select.png
+  artifactKey: Guid(ed83566a62d2a441d809b0f3b1b92098) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/new/Nomal2_select.png using Guid(ed83566a62d2a441d809b0f3b1b92098) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'a05f7a11add7f4f87c07da7f3fa9e790') in 0.014445 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 0.318589 seconds.
+  path: Assets/image/Button/select/new/Nomal_select.png
+  artifactKey: Guid(c2f1210ca4c584757aaf2c1935ef13cc) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/new/Nomal_select.png using Guid(c2f1210ca4c584757aaf2c1935ef13cc) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'a672f1314d0ddb0858fc76daa88595e6') in 0.011552 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 58.216705 seconds.
+  path: Assets/image/Button/Noselect/_2around.png
+  artifactKey: Guid(f765f454030a040f2969c85cdd1ff81c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/Noselect/_2around.png using Guid(f765f454030a040f2969c85cdd1ff81c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '466e4870990d47d54fbd85ac60a925d0') in 0.048426 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 11.127799 seconds.
+  path: Assets/image/Button/select/new/Around_select.png
+  artifactKey: Guid(d061d5d0f4ed94da19a9a8ff5d7b0a2b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/new/Around_select.png using Guid(d061d5d0f4ed94da19a9a8ff5d7b0a2b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '1fecaff0f01bb25828cee1955dab3ba4') in 0.027662 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 3
+========================================================================
+Received Import Request.
+  Time since last request: 415.839434 seconds.
+  path: Assets/image/Button/select/Nomal_select.png
+  artifactKey: Guid(2d6c9caef7a204cf1a427a0e1ba71ece) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/Nomal_select.png using Guid(2d6c9caef7a204cf1a427a0e1ba71ece) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '4deff0a5d541602a80d12980ee232c95') in 0.055309 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 2
+========================================================================
+Received Import Request.
+  Time since last request: 2.906108 seconds.
+  path: Assets/image/Button/select/Around_select.png
+  artifactKey: Guid(b320501ac452a407ca069ab86e2b17e0) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/image/Button/select/Around_select.png using Guid(b320501ac452a407ca069ab86e2b17e0) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '751f18003428a730f97d85f7996b9992') in 0.018173 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 2
