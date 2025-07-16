@@ -35,17 +35,24 @@ public class instantiatemagumeto : MonoBehaviour
     [SerializeField] Sprite selectarund;
     [SerializeField] Sprite selectnormal_2;
     [SerializeField] Sprite selectarund_2;
-    [Header("オブジェクトカラー")] 
+    [Header("透明マテリアル")] 
     [SerializeField] private Material Claernomal;
     [SerializeField] private Material Cleararund;
     [SerializeField] private Material Clearnomal2;
     [SerializeField] private Material Cleararund2;
+    [Header("ノーマルマテリアル")]
+    [SerializeField] private Material nomalmagumetoMaterial;
+    [SerializeField] private Material arundmagumetoMaterial;
+    [SerializeField] private Material nomalmagumetoMaterial2;
+    [SerializeField] private Material arundmagumetoMaterial2;
     [Header("UI")]
     [SerializeField] Canvas canvas;
     [SerializeField] RectTransform canvasTransform;
     [SerializeField] RectTransform cursorTransform;
     [SerializeField] GameObject cursorPrefab;
     [SerializeField] TextMeshProUGUI kariweightText;
+    public GameButtonManeger GameButtonManeger;
+    Magunets magunets = new Magunets(0, 0, 0, 0, 0, null, null,null);
     // Start is called before the first frame update
     void Start()
     {
@@ -69,6 +76,7 @@ public class instantiatemagumeto : MonoBehaviour
         if (Input.GetMouseButtonDown(1))//右クリックキャンセル
         {
             firstPointSet = false;
+            magunets = new Magunets(0, 0, 0, 0, 0, null, null,null);
             Destroy(setingGameObject);
             setingGameObject = null;
             cursorPrefab.SetActive(false);
@@ -96,35 +104,9 @@ public class instantiatemagumeto : MonoBehaviour
                         {
                             firstPoint = hit.point;
                             firstPointSet = true;
-                            if (isnomal == false && isarund == false)
+                            if (magunets.power != 0)
                             {
-                                
-                            }
-                            else
-                            {
-                                if (isnomal == true)
-                                {
-                                    if (setdouble == true)
-                                    {
-                                        settingobj(nomalmagumeto, Clearnomal2);
-                                    }
-                                    else
-                                    {
-                                        settingobj(nomalmagumeto, Claernomal);
-                                    }
-                                }
-
-                                if (isarund == true)
-                                {
-                                    if (setdouble == true)
-                                    {
-                                        settingobj(arundmagumeto, Cleararund2);
-                                    }
-                                    else
-                                    {
-                                        settingobj(arundmagumeto, Cleararund);
-                                    }
-                                }
+                                settingobj();
                             }
                         }
                     }
@@ -153,7 +135,7 @@ public class instantiatemagumeto : MonoBehaviour
             }
         }
 
-        if (setingGameObject != null)
+        if (setingGameObject != null)//重量表示系
         {
             cursorPrefab.SetActive(true);
             if (Physics.Raycast(toray, out torayHit))
@@ -164,184 +146,96 @@ public class instantiatemagumeto : MonoBehaviour
                 float angle = Mathf.Atan2(torayHit.point.y - firstPoint.y, torayHit.point.x - firstPoint.x) * Mathf.Rad2Deg;
                 setingGameObject.transform.position = center;
                 setingGameObject.transform.rotation = Quaternion.Euler(0, 0, angle);
-                if (isnomal)
-                {
-                    setingGameObject.transform.localScale = new Vector3(distance, 0.3f, 1);
-                    if (setdouble == false)
-                    {
-                        kariweightText.text = (distance * nomalmagumeto.transform.localScale.y * 5).ToString("F2") + "kg";
-                    }
-                    else
-                    {
-                        kariweightText.text = (distance * nomalmagumeto.transform.localScale.y * 10).ToString("F2") + "kg";
-                    }
-                }
-                else
-                {
-                    setingGameObject.transform.localScale = new Vector3(distance, 0.6f, 1);
-                    if (setdouble == false)
-                    {
-                        kariweightText.text = (distance * arundmagumeto.transform.localScale.y * 5).ToString("F2") + "kg";
-                    }
-                    else
-                    {
-                        kariweightText.text = (distance * arundmagumeto.transform.localScale.y * 10).ToString("F2") + "kg";
-                    }
-                }
-                // Adjust the scale as needed
+                setingGameObject.transform.localScale = new Vector3(distance, setingGameObject.transform.localScale.y, setingGameObject.transform.localScale.z);
+                kariweightText.text =  (distance * setingGameObject.transform.localScale.y * 5 * (magunets.power / 47.75f)).ToString("F2") + "kg";
             }
         }
     }
     void CreateRectangle()//生成関連
     {
+        GameButtonManeger.CanselButtons();
         Vector3 center = (firstPoint + secondPoint) / 2;
         center = new Vector3(center.x, center.y, 0.85f);
         float distance = Vector3.Distance(firstPoint, secondPoint);
-        float angle = Mathf.Atan2(secondPoint.y - firstPoint.y, secondPoint.x - firstPoint.x) * Mathf.Rad2Deg; ;
-        if(isnomal == true)
+        float angle = Mathf.Atan2(secondPoint.y - firstPoint.y, secondPoint.x - firstPoint.x) * Mathf.Rad2Deg;
+        if (PlayerControler.MaxWeight * 1.5f >=
+            PlayerControler.weights + distance * magunets.MagunetPrefab.transform.localScale.y)
         {
-            float PLweight = PlayerControler.weights;
-            if (PlayerControler.MaxWeight * 1.5f <=
-                PLweight + distance * nomalmagumeto.transform.localScale.y)
-            {
-
-                
-            }
-            else
-            {
-                GameObject rectangle = Instantiate(nomalmagumeto, center, Quaternion.Euler(0, 0, angle));
-                rectangle.transform.localScale = new Vector3(distance, 0.3f, 1); // Adjust the scale as needed
+                GameObject rectangle = Instantiate(magunets.MagunetPrefab, center, Quaternion.Euler(0, 0, angle));
+                rectangle.transform.localScale = new Vector3(distance, magunets.MagunetPrefab.transform.localScale.y, magunets.MagunetPrefab.transform.localScale.z); // Adjust the scale as needed
                 maguneto2 maguneto2 = rectangle.GetComponent<maguneto2>();
+                Rigidbody rb = rectangle.GetComponent<Rigidbody>();
+                rectangle.GetComponent<Renderer>().material = magunets.magunetMaterial;
                 maguneto2.CanDestroy = true;
-                if (setdouble == true)
+                maguneto2.power = magunets.power;
+                rb.mass = magunets.mass;
+                rb.angularDrag = magunets.angularDrag;
+                rb.drag = magunets.drag;
+                if (magunets.arondPower != 0)
                 {
-                    maguneto2.power = maguneto2.power * 2;
-                    rectangle.GetComponent<Renderer>().material = nomal_2material;
-                }
-            }
-        }
-        if(isarund == true)
-        {
-            float PLweight = PlayerControler.weights;
-            if (PlayerControler.MaxWeight * 1.5f <=
-                PLweight + distance * arundmagumeto.transform.localScale.y)
-            {
-                
-            }
-            else
-            {
-                GameObject rectangle = Instantiate(arundmagumeto, center, Quaternion.Euler(0, 0, angle));
-                rectangle.transform.localScale = new Vector3(distance, 0.6f, 1); // Adjust the scale as needed
-                maguneto2 maguneto2 = rectangle.GetComponent<maguneto2>();
-                maguneto2.CanDestroy = true;
-                if (setdouble == true)
-                {
-                    maguneto2.power = maguneto2.power * 2;
-                    rectangle.GetComponent<barmagnet>().power *= 2;
-                    rectangle.gameObject.GetComponent<Renderer>().material = around_2material;
+                    rectangle.GetComponent<barmagnet>().power = magunets.arondPower;
                 }
 
-            }
+                if (cantinuousinstantiate == false)
+                {
+                    
+                }
         }
     }
 
     public void Onnomal()//ノーマル選択
     {
         serectcansel(); 
+        magunets = new Magunets(47.75f,0,1,1.5f,0.5f, nomalmagumetoMaterial, nomalmagumeto, Claernomal);
         isnomal = true;
         isarund = false;
         firstPointSet = false;
         setdouble = false;
-        nomal_button.GetComponent<UnityEngine.UI.Image>().sprite = selectnormal;
-        RectTransform rect = nomal_button.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(rect.anchorMin.x - UIdistance, rect.anchorMin.y);
-        rect.anchorMax = new Vector2(rect.anchorMax.x + UIdistance, rect.anchorMax.y);
     }
     public void Onarund()//全体版選択
     {
         serectcansel();
+        magunets = new Magunets(47.75f, 7.5f, 1, 1.5f, 0.5f, arundmagumetoMaterial, arundmagumeto, Cleararund);
         isnomal = false;
         isarund = true;
         firstPointSet = false;
         setdouble = false;
-        around_button.GetComponent<UnityEngine.UI.Image>().sprite = selectarund;
-        RectTransform rect = around_button.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(rect.anchorMin.x - UIdistance, rect.anchorMin.y - UIdistance * 0.33f);
-        rect.anchorMax = new Vector2(rect.anchorMax.x + UIdistance, rect.anchorMax.y + UIdistance * 0.33f);
     }
 
     public void doublepowernomal()
     {
         serectcansel();
+        magunets = new Magunets(95.5f, 0, 1, 1.5f, 0.5f, nomalmagumetoMaterial2, nomalmagumeto, Clearnomal2);
         setdouble = true;
         isnomal = true;
         isarund = false;
         firstPointSet = false;
-        nomal_button_2.GetComponent<UnityEngine.UI.Image>().sprite = selectnormal_2;
-        RectTransform rect = nomal_button_2.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(rect.anchorMin.x - UIdistance, rect.anchorMin.y);
-        rect.anchorMax = new Vector2(rect.anchorMax.x + UIdistance, rect.anchorMax.y);
     }
     public void doublepowerarund()
     {
         serectcansel();
+        magunets = new Magunets(95.5f, 15f, 1, 1.5f, 0.5f, arundmagumetoMaterial2, arundmagumeto, Cleararund2);
         setdouble = true;
         isnomal = false;
         isarund = true;
         firstPointSet = false;
-        around_button_2.GetComponent<UnityEngine.UI.Image>().sprite = selectarund_2;
-        RectTransform rect = around_button_2.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(rect.anchorMin.x - UIdistance, rect.anchorMin.y - UIdistance * 0.33f);
-        rect.anchorMax = new Vector2(rect.anchorMax.x + UIdistance, rect.anchorMax.y + UIdistance * 0.33f);
     }
 
-    public void settingobj(GameObject setingobj,Material color)
+    public void settingobj()
     {
-        setingGameObject = Instantiate(setingobj, firstPoint, Quaternion.identity);
+        setingGameObject = Instantiate(magunets.MagunetPrefab, firstPoint, Quaternion.identity);
         BoxCollider setingbox = setingGameObject.GetComponent<BoxCollider>();
         setingbox.isTrigger = true;
         setingbox.enabled = true;
-        setingGameObject.GetComponent<MeshRenderer>().material = color;
+        setingGameObject.GetComponent<MeshRenderer>().material = magunets.ClearMaterial;
     }
     public void serectcansel()
     {
-        if (isnomal == true)
-        {
-            if (setdouble == true)
-            {
-                nomal_button_2.GetComponent<UnityEngine.UI.Image>().sprite = nomal_button_2_sprite;
-                RectTransform rect = nomal_button_2.GetComponent<RectTransform>();
-                rect.anchorMin = new Vector2(rect.anchorMin.x + UIdistance, rect.anchorMin.y);
-                rect.anchorMax = new Vector2(rect.anchorMax.x - UIdistance, rect.anchorMax.y);
-            }
-            else
-            {
-                nomal_button.GetComponent<UnityEngine.UI.Image>().sprite = nomal_button_sprite;
-                RectTransform rect = nomal_button.GetComponent<RectTransform>();
-                rect.anchorMin = new Vector2(rect.anchorMin.x + UIdistance, rect.anchorMin.y);
-                rect.anchorMax = new Vector2(rect.anchorMax.x - UIdistance, rect.anchorMax.y);
-            }
-        }
-        if (isarund == true)
-        {
-            if (setdouble == true)
-            {
-                around_button_2.GetComponent<UnityEngine.UI.Image>().sprite = arund_button_2_sprite;
-                RectTransform rect = around_button_2.GetComponent<RectTransform>();
-                rect.anchorMin = new Vector2(rect.anchorMin.x + UIdistance, rect.anchorMin.y + UIdistance * 0.33f);
-                rect.anchorMax = new Vector2(rect.anchorMax.x - UIdistance, rect.anchorMax.y - UIdistance * 0.33f);
-            }
-            else
-            {
-                around_button.GetComponent<UnityEngine.UI.Image>().sprite = arund_button_sprite;
-                RectTransform rect = around_button.GetComponent<RectTransform>();
-                rect.anchorMin = new Vector2(rect.anchorMin.x + UIdistance, rect.anchorMin.y + UIdistance * 0.33f);
-                rect.anchorMax = new Vector2(rect.anchorMax.x - UIdistance, rect.anchorMax.y - UIdistance * 0.33f);
-            }
-        }
+        magunets = new Magunets(0, 0, 0, 0, 0, null, null,null);
+        GameButtonManeger.CanselButtons();
         isnomal = false;
         isarund = false;
-        //firstPoint = Vector3.zero;
+        firstPoint = Vector3.zero;
         secondPoint = Vector3.zero;
         firstPointSet = false;
         setdouble = false;

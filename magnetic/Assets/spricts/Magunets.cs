@@ -11,7 +11,8 @@ public class Magunets
     public float mass;
     public float angularDrag;
     public Material magunetMaterial;
-    public Magunets(float power, float arondPower, float drag, float mass, float angularDrag, Material magunetMaterial, GameObject magunetPrefab)
+    public Material ClearMaterial;
+    public Magunets(float power, float arondPower, float drag, float mass, float angularDrag, Material magunetMaterial, GameObject magunetPrefab, Material clearMaterial)
     {
         this.MagunetPrefab = magunetPrefab;
         this.power = power;
@@ -20,5 +21,6 @@ public class Magunets
         this.mass = 1.5f;
         this.angularDrag = 0.5f;
         this.magunetMaterial = magunetMaterial;
+        this.ClearMaterial = clearMaterial;
     }
 }

@@ -195,7 +195,7 @@ CapsuleCollider:
   m_Radius: 0.5047523
   m_Height: 4.206269
   m_Direction: 1
-  m_Center: {x: 0.004751873, y: 0, z: 0}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &4438842273683528081
 MonoBehaviour:
   m_ObjectHideFlags: 0

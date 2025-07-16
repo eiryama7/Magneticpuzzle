@@ -34,7 +34,7 @@ public class GameButtonManeger : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetMouseButtonDown(1))
+        if (Input.GetMouseButtonDown(1)　|| Input.GetKeyDown(KeyCode.Escape))
         {
             CanselButtons();
         }
@@ -66,7 +66,7 @@ public class GameButtonManeger : MonoBehaviour
         BeforeButtonImage = buttonUI.ButtonImage;
         button.sprite = buttonUI.OnButtonImage;
     }
-    public void CanselButtons()
+    public void  CanselButtons()
     {
         if (BeforeButton != null)
         {
