@@ -161,6 +161,8 @@ public class PlayerControler : MonoBehaviour
     }
     private void FixedUpdate()
     {
+        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        RaycastHit hit;
         if(MoveingObject != null)
         {
             if (Input.GetKey(KeyCode.W))
@@ -188,14 +190,21 @@ public class PlayerControler : MonoBehaviour
                 MoveingObject.transform.rotation *= Quaternion.Euler(0, 0, -speed * 15);
             }
         }
-        if (Input.GetMouseButton(0))
+        if(Physics.Raycast(ray, out hit))//カメラの移動（UI操作時は移動しない）「パフォーマンス的問題あれば修正」
         {
-            float moveX = Input.GetAxis("Mouse X") * sensitiveMove;
-            float moveY = Input.GetAxis("Mouse Y") * sensitiveMove;
-            cam.transform.localPosition -= new Vector3(moveX, moveY, 0.0f);
+            if (hit.collider.transform.tag != "Notouch")
+            {
+                if (Input.GetMouseButton(0))
+                {
+                    float moveX = Input.GetAxis("Mouse X") * sensitiveMove;
+                    float moveY = Input.GetAxis("Mouse Y") * sensitiveMove;
+                    cam.transform.localPosition -= new Vector3(moveX, moveY, 0.0f);
+                }
+                float moveZ = Input.GetAxis("Mouse ScrollWheel") * sensitiveZoom;
+                cam.transform.position += cam.transform.forward * moveZ;
+            }
         }
-        float moveZ = Input.GetAxis("Mouse ScrollWheel") * sensitiveZoom;
-        cam.transform.position += cam.transform.forward * moveZ;
+
     }
 
     void Starting()

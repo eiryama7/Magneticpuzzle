@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -12,9 +13,11 @@ public class GameButtonManeger : MonoBehaviour
     [SerializeField] private Sprite arund_button_sprite;
     [SerializeField] private Sprite nomal_button_2_sprite;
     [SerializeField] private Sprite arund_button_2_sprite;
+    [SerializeField] private Sprite electronic_button_sprite;
     [Header("選択時ボタン")]
     [SerializeField] Sprite selectnormal;
     [SerializeField] Sprite selectarund;
+    [SerializeField] private Sprite selectelectronic;
     [SerializeField] Sprite selectnormal_2;
     [SerializeField] Sprite selectarund_2;
     [Header("オブジェクトカラー")] 
@@ -61,6 +64,10 @@ public class GameButtonManeger : MonoBehaviour
         else if (OnButton.name == "around2")
         {
             buttonUI = new GameButtonUI(arund_button_2_sprite, selectarund_2, OnButton.name);
+        }
+        else if (OnButton.name == "electronic1")
+        {
+            buttonUI = new GameButtonUI(electronic_button_sprite, selectelectronic, OnButton.name);
         }
         BeforeButton = OnButton;
         BeforeButtonImage = buttonUI.ButtonImage;

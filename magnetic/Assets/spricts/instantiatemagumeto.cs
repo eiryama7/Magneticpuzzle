@@ -3,38 +3,18 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class instantiatemagumeto : MonoBehaviour
 {
     private Vector3 firstPoint;
     private Vector3 secondPoint;
     private bool firstPointSet = false;
-    public bool isnomal = false;
-    public bool isarund = false;
     public GameObject nomalmagumeto;
     public GameObject arundmagumeto;
     bool cantinuousinstantiate = false;
-    bool setdouble = false;
     bool setingpoint = false;
     private GameObject setingGameObject; 
-    float UIdistance = 0.075f;
-    [SerializeField] Material around_2material;
-    [SerializeField] Material nomal_2material;
-    [Header("ボタンゲームオブエクト")]
-    [SerializeField] GameObject around_button;
-    [SerializeField] GameObject nomal_button;
-    [SerializeField] GameObject around_button_2;
-    [SerializeField] GameObject nomal_button_2;
-    [Header("ノーマルボタンスプライン")]
-    [SerializeField] private Sprite nomal_button_sprite;
-    [SerializeField] private Sprite arund_button_sprite;
-    [SerializeField] private Sprite nomal_button_2_sprite;
-    [SerializeField] private Sprite arund_button_2_sprite;
-    [Header("選択時ボタン")]
-    [SerializeField] Sprite selectnormal;
-    [SerializeField] Sprite selectarund;
-    [SerializeField] Sprite selectnormal_2;
-    [SerializeField] Sprite selectarund_2;
     [Header("透明マテリアル")] 
     [SerializeField] private Material Claernomal;
     [SerializeField] private Material Cleararund;
@@ -51,7 +31,7 @@ public class instantiatemagumeto : MonoBehaviour
     [SerializeField] RectTransform cursorTransform;
     [SerializeField] GameObject cursorPrefab;
     [SerializeField] TextMeshProUGUI kariweightText;
-    public GameButtonManeger GameButtonManeger;
+    public GameButtonManeger GameButtonManeger; 
     Magunets magunets = new Magunets(0, 0, 0, 0, 0, null, null,null);
     // Start is called before the first frame update
     void Start()
@@ -187,37 +167,53 @@ public class instantiatemagumeto : MonoBehaviour
     {
         serectcansel(); 
         magunets = new Magunets(47.75f,0,1,1.5f,0.5f, nomalmagumetoMaterial, nomalmagumeto, Claernomal);
-        isnomal = true;
-        isarund = false;
         firstPointSet = false;
-        setdouble = false;
     }
     public void Onarund()//全体版選択
     {
         serectcansel();
         magunets = new Magunets(47.75f, 7.5f, 1, 1.5f, 0.5f, arundmagumetoMaterial, arundmagumeto, Cleararund);
-        isnomal = false;
-        isarund = true;
         firstPointSet = false;
-        setdouble = false;
     }
 
     public void doublepowernomal()
     {
         serectcansel();
         magunets = new Magunets(95.5f, 0, 1, 1.5f, 0.5f, nomalmagumetoMaterial2, nomalmagumeto, Clearnomal2);
-        setdouble = true;
-        isnomal = true;
-        isarund = false;
         firstPointSet = false;
     }
     public void doublepowerarund()
     {
         serectcansel();
         magunets = new Magunets(95.5f, 15f, 1, 1.5f, 0.5f, arundmagumetoMaterial2, arundmagumeto, Cleararund2);
-        setdouble = true;
-        isnomal = false;
-        isarund = true;
+        firstPointSet = false;
+    }
+
+    public void selectmagunet()
+    {
+        serectcansel();
+        GameObject OnButton = EventSystem.current.currentSelectedGameObject;   
+        if (OnButton.name == "nomal1")
+        {
+            magunets = new Magunets(47.75f,0,1,1.5f,0.5f, nomalmagumetoMaterial, nomalmagumeto, Claernomal);
+        }
+        else if (OnButton.name == "nomal2")
+        {
+            magunets = new Magunets(95.5f, 0, 1, 1.5f, 0.5f, nomalmagumetoMaterial2, nomalmagumeto, Clearnomal2);
+        }
+        else if (OnButton.name == "around")
+        {
+            magunets = new Magunets(47.75f, 7.5f, 1, 1.5f, 0.5f, arundmagumetoMaterial, arundmagumeto, Cleararund);
+        }
+        else if (OnButton.name == "around2")
+        {
+            magunets = new Magunets(95.5f, 15f, 1, 1.5f, 0.5f, arundmagumetoMaterial2, arundmagumeto, Cleararund2);
+        }
+        else if (OnButton.name == "electronic1")
+        {
+            magunets = new Magunets(0, 0, 0, 0, 0, null, null,null);
+        }
+
         firstPointSet = false;
     }
 
@@ -233,12 +229,9 @@ public class instantiatemagumeto : MonoBehaviour
     {
         magunets = new Magunets(0, 0, 0, 0, 0, null, null,null);
         GameButtonManeger.CanselButtons();
-        isnomal = false;
-        isarund = false;
         firstPoint = Vector3.zero;
         secondPoint = Vector3.zero;
         firstPointSet = false;
-        setdouble = false;
         Destroy(setingGameObject);
         setingGameObject = null;
         cursorPrefab.SetActive(false);
