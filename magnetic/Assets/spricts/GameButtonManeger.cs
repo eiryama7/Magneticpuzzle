@@ -25,13 +25,17 @@ public class GameButtonManeger : MonoBehaviour
     [SerializeField] private Material Cleararund;
     [SerializeField] private Material Clearnomal2;
     [SerializeField] private Material Cleararund2;
-    
+    [Header("電磁石関連")]
+    [SerializeField] private Sprite Onsprite;
+    [SerializeField] private Sprite Offsprite;
+    [SerializeField] private GameObject E_OnOffButton;
+    private UnityEngine.UI.Image E_OnOffButtonImage;
     GameObject BeforeButton;
     Sprite BeforeButtonImage;
     // Start is called before the first frame update
     void Start()
     {
-        
+        E_OnOffButtonImage = E_OnOffButton.GetComponent<UnityEngine.UI.Image>();
     }
 
     // Update is called once per frame
@@ -40,6 +44,15 @@ public class GameButtonManeger : MonoBehaviour
         if (Input.GetMouseButtonDown(1)　|| Input.GetKeyDown(KeyCode.Escape))
         {
             CanselButtons();
+        }
+
+        if (PlayerControler.electromagnetic == true)
+        {
+            E_OnOffButtonImage.sprite = Onsprite;       
+        }
+        else
+        {
+            E_OnOffButtonImage.sprite = Offsprite;
         }
     }
 
@@ -76,7 +89,7 @@ public class GameButtonManeger : MonoBehaviour
     public void  CanselButtons()
     {
         if (BeforeButton != null)
-        {
+        { 
             BeforeButton.GetComponent<UnityEngine.UI.Image>().sprite = BeforeButtonImage;
         }
     }

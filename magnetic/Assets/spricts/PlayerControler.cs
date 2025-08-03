@@ -23,6 +23,7 @@ public class PlayerControler : MonoBehaviour
     public TextMeshProUGUI weightText;
     [SerializeField] float sensitiveZoom = 2f;
     [SerializeField] private GameObject pauseMenu;
+    public static bool electromagnetic = false;
     private void Awake()
     {
         weights = 0;
@@ -38,6 +39,7 @@ public class PlayerControler : MonoBehaviour
         cam = GetComponent<Camera>();
         pauseMenu.SetActive(false);
         Time.timeScale = 1;
+        electromagnetic = false;
     }
 
     // Update is called once per frame
@@ -128,14 +130,8 @@ public class PlayerControler : MonoBehaviour
         {
             if(MoveingObject.GetComponent<maguneto2>().CanDestroy == true)
             {
-                if(MoveingObject.GetComponent<maguneto2>().power == 95.5f)
-                {
-                    weights -= MoveingObject.transform.localScale.x * MoveingObject.transform.localScale.y * MoveingObject.transform.localScale.z * 10;
-                }
-                else
-                {
-                    weights -= MoveingObject.transform.localScale.x * MoveingObject.transform.localScale.y * MoveingObject.transform.localScale.z * 5;
-                }
+
+                weights -= MoveingObject.transform.localScale.x * MoveingObject.transform.localScale.y * MoveingObject.transform.localScale.z * 5 * (MoveingObject.GetComponent<maguneto2>().power / 47.75f);
                 Destroy(MoveingObject);
             }
         }
@@ -157,6 +153,13 @@ public class PlayerControler : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.P))
         {
             Buttonpause();
+        }
+        if(Input.GetKeyDown(KeyCode.E))
+        {
+            if (Playing == true)
+            {
+                poweronoff();
+            }
         }
     }
     private void FixedUpdate()
@@ -210,6 +213,7 @@ public class PlayerControler : MonoBehaviour
     void Starting()
     {
         Playing = true;
+        electromagnetic = false;
     }
     void Stoping()
     {
@@ -242,5 +246,9 @@ public class PlayerControler : MonoBehaviour
     {
         Time.timeScale = 1;
         pauseMenu.SetActive(false);
+    }
+    public void poweronoff()
+    {
+        PlayerControler.electromagnetic = !PlayerControler.electromagnetic;
     }
 }

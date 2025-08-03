@@ -6,7 +6,6 @@ public class electromagnet : MonoBehaviour
 {
     // Start is called before the first frame update
     private CapsuleCollider capsule;
-    static bool electromagnetic = false;
     void Start()
     {
         capsule = this.gameObject.GetComponent<CapsuleCollider>();
@@ -16,7 +15,7 @@ public class electromagnet : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (electromagnetic == true)
+        if (PlayerControler.electromagnetic == true)
         {
             capsule.enabled = true;
         }
@@ -24,14 +23,5 @@ public class electromagnet : MonoBehaviour
         {
             capsule.enabled = false;
         }
-
-        if (Input.GetKeyDown(KeyCode.O))
-        {
-           poweronoff(); 
-        }
-    }
-    public void poweronoff()
-    {
-        electromagnetic = !electromagnetic;
     }
 }

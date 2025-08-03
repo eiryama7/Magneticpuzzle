@@ -37,15 +37,7 @@ public class maguneto2 : MonoBehaviour
         if (CanDestroy == true)
         {
             volume = transform.localScale.x * transform.localScale.y * transform.localScale.z;
-            PlayerControler = Player.GetComponent<PlayerControler>();
-            if (power == 95.5f)
-            {
-                PlayerControler.weights += volume * 10;
-            }
-            else
-            {
-                PlayerControler.weights += volume * 5;
-            }
+                PlayerControler.weights += volume * 5 * (power/ 47.75f);
             print(volume);
         }
         rb.freezeRotation = true;

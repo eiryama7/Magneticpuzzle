@@ -10,8 +10,10 @@ public class instantiatemagumeto : MonoBehaviour
     private Vector3 firstPoint;
     private Vector3 secondPoint;
     private bool firstPointSet = false;
+    [Header("マグネットプレハブ")]
     public GameObject nomalmagumeto;
     public GameObject arundmagumeto;
+    public GameObject Electromagnet;
     bool cantinuousinstantiate = false;
     bool setingpoint = false;
     private GameObject setingGameObject; 
@@ -20,11 +22,13 @@ public class instantiatemagumeto : MonoBehaviour
     [SerializeField] private Material Cleararund;
     [SerializeField] private Material Clearnomal2;
     [SerializeField] private Material Cleararund2;
+    [SerializeField] private Material Cleare_Electrom1;
     [Header("ノーマルマテリアル")]
     [SerializeField] private Material nomalmagumetoMaterial;
     [SerializeField] private Material arundmagumetoMaterial;
     [SerializeField] private Material nomalmagumetoMaterial2;
     [SerializeField] private Material arundmagumetoMaterial2;
+    [SerializeField] private Material Electrom1;
     [Header("UI")]
     [SerializeField] Canvas canvas;
     [SerializeField] RectTransform canvasTransform;
@@ -32,7 +36,7 @@ public class instantiatemagumeto : MonoBehaviour
     [SerializeField] GameObject cursorPrefab;
     [SerializeField] TextMeshProUGUI kariweightText;
     public GameButtonManeger GameButtonManeger; 
-    Magunets magunets = new Magunets(0, 0, 0, 0, 0, null, null,null);
+    public static Magunets magunets = new Magunets(0, 0, 0, 0, 0, null, null,null);
     // Start is called before the first frame update
     void Start()
     {
@@ -195,25 +199,24 @@ public class instantiatemagumeto : MonoBehaviour
         GameObject OnButton = EventSystem.current.currentSelectedGameObject;   
         if (OnButton.name == "nomal1")
         {
-            magunets = new Magunets(47.75f,0,1,1.5f,0.5f, nomalmagumetoMaterial, nomalmagumeto, Claernomal);
+            magunets = new Magunets(47.75f,0,magunets.drag,magunets.mass,magunets.angularDrag, nomalmagumetoMaterial, nomalmagumeto, Claernomal);
         }
         else if (OnButton.name == "nomal2")
         {
-            magunets = new Magunets(95.5f, 0, 1, 1.5f, 0.5f, nomalmagumetoMaterial2, nomalmagumeto, Clearnomal2);
+            magunets = new Magunets(95.5f, 0,magunets.drag,magunets.mass,magunets.angularDrag, nomalmagumetoMaterial2, nomalmagumeto, Clearnomal2);
         }
         else if (OnButton.name == "around")
         {
-            magunets = new Magunets(47.75f, 7.5f, 1, 1.5f, 0.5f, arundmagumetoMaterial, arundmagumeto, Cleararund);
+            magunets = new Magunets(47.75f, 7.5f,magunets.drag,magunets.mass,magunets.angularDrag, arundmagumetoMaterial, arundmagumeto, Cleararund);
         }
         else if (OnButton.name == "around2")
         {
-            magunets = new Magunets(95.5f, 15f, 1, 1.5f, 0.5f, arundmagumetoMaterial2, arundmagumeto, Cleararund2);
+            magunets = new Magunets(95.5f, 15f, magunets.drag,magunets.mass,magunets.angularDrag, arundmagumetoMaterial2, arundmagumeto, Cleararund2);
         }
         else if (OnButton.name == "electronic1")
         {
-            magunets = new Magunets(0, 0, 0, 0, 0, null, null,null);
+            magunets = new Magunets(55.45f, 7.5f,magunets.drag,magunets.mass,magunets.angularDrag, Electrom1, Electromagnet,Cleare_Electrom1);
         }
-
         firstPointSet = false;
     }
 
