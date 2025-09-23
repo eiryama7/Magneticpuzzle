@@ -78,6 +78,7 @@ GameObject:
   - component: {fileID: 4438842273683528081}
   - component: {fileID: 4904153118288386358}
   - component: {fileID: 7575943051236170996}
+  - component: {fileID: 5658065092538094274}
   m_Layer: 0
   m_Name: E_barmagnet
   m_TagString: Maguneto
@@ -255,3 +256,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   power: 7.5
+--- !u!114 &5658065092538094274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8762219850793085544}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95981a27ebc6644fa922cbc88fb5c7a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

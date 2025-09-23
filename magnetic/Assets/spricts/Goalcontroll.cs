@@ -57,6 +57,10 @@ public class Goalcontroll : MonoBehaviour
                 {
                     resultUI.SetActive(true);
                     isgoal = true;
+                    if(Title.ClearCount < stagenunber)
+                    {
+                        Title.ClearCount = stagenunber;
+                    }
                 }
                 countdownText.text = null;
                 camerafilm.SetActive(true);

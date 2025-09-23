@@ -27,6 +27,7 @@ public class maguneto2 : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        thisCollider = gameObject.GetComponent<BoxCollider>();
         Player = GameObject.Find("MainCamera");
         float volume = 0;
         originalPosition = transform.position;

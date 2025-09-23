@@ -14,7 +14,7 @@ public class PlayerControler : MonoBehaviour
     BoxCollider boxCollider;
     [SerializeField] public static bool Playing = false;
     maguneto2 maguneto2;
-    [SerializeField] float sensitiveMove = 2f;
+    [SerializeField] float sensitiveMove = 200f;
 
     private Camera cam;
     
@@ -161,6 +161,33 @@ public class PlayerControler : MonoBehaviour
                 poweronoff();
             }
         }
+        cam.transform.localPosition += new Vector3(Input.GetAxis("Horizontal") * 0.05f, Input.GetAxis("Vertical") * 0.05f, 0.0f);
+        // if(Physics.Raycast(ray, out hit))//カメラの移動（UI操作時は移動しない）「パフォーマンス的問題あれば修正」
+        // {
+        //     if (hit.collider.transform.tag != "Notouch")
+        //     {
+        //         if (Input.GetMouseButton(0))
+        //         {
+        //             Debug.Log("X" + Input.GetAxis("Mouse X") + "Y" + Input.GetAxis("Mouse Y"));
+        //             float moveX = Input.GetAxis("Mouse X");
+        //             float moveY = Input.GetAxis("Mouse Y");
+        //             if (Mathf.Abs(moveX) >= 0.5f)
+        //             {
+        //                 moveX = Mathf.Sign(moveX) * 0.1f;
+        //             }
+        //             
+        //             if(Mathf.Abs(moveY) >= 0.5f)
+        //             { 
+        //                 moveY = Mathf.Sign(moveY) * 0.1f;
+        //             }
+        //             moveX = moveX / Screen.width * 1920 * sensitiveMove *Time.deltaTime;
+        //             moveY = moveY / Screen.height * 1080 * sensitiveMove *Time.deltaTime;
+        //             cam.transform.localPosition -= new Vector3(moveX, moveY, 0.0f);
+        //         }
+        //         float moveZ = Input.GetAxis("Mouse ScrollWheel") * sensitiveZoom;
+        //         cam.transform.position += cam.transform.forward * moveZ;
+        //     }
+        // }
     }
     private void FixedUpdate()
     {
@@ -193,20 +220,20 @@ public class PlayerControler : MonoBehaviour
                 MoveingObject.transform.rotation *= Quaternion.Euler(0, 0, -speed * 15);
             }
         }
-        if(Physics.Raycast(ray, out hit))//カメラの移動（UI操作時は移動しない）「パフォーマンス的問題あれば修正」
+        /*if(Physics.Raycast(ray, out hit))//カメラの移動（UI操作時は移動しない）「パフォーマンス的問題あれば修正」
         {
             if (hit.collider.transform.tag != "Notouch")
             {
                 if (Input.GetMouseButton(0))
                 {
-                    float moveX = Input.GetAxis("Mouse X") * sensitiveMove;
-                    float moveY = Input.GetAxis("Mouse Y") * sensitiveMove;
+                    float moveX = Input.GetAxis("Mouse X") * sensitiveMove *Time.deltaTime;
+                    float moveY = Input.GetAxis("Mouse Y") * sensitiveMove *Time.deltaTime;
                     cam.transform.localPosition -= new Vector3(moveX, moveY, 0.0f);
                 }
                 float moveZ = Input.GetAxis("Mouse ScrollWheel") * sensitiveZoom;
                 cam.transform.position += cam.transform.forward * moveZ;
             }
-        }
+        }*/
 
     }
 
