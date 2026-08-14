@@ -1,136 +1,183 @@
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Networking;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+
 public class RankingSystem : MonoBehaviour
 {
-    [Header("接続設定")]
-    [SerializeField] private string postUrl = "https://eiryama7.xsrv.jp/post_score.php";
-    [SerializeField] private string maxScoreUrl = "https://eiryama7.xsrv.jp/get_score.php";
-
     [Header("UI設定")]
     [SerializeField] private TMP_InputField nameInputField;
     [SerializeField] private TextMeshProUGUI maxScoreText;
-    [SerializeField] private int testScore = 100000;
-    [SerializeField] private string stageName = "1-1";
     [SerializeField] private Button sendButton;
     [SerializeField] private TextMeshProUGUI sendButtonText;
     [SerializeField] private TextMeshProUGUI yourScoreText;
+
+    private SupabaseRankingClient rankingClient;
+    private string stageId;
+
     private void Start()
     {
-        netscore();
+        stageId = SceneManager.GetActiveScene().name;
+        SupabaseConfig config = Resources.Load<SupabaseConfig>("SupabaseConfig");
+        rankingClient = new SupabaseRankingClient(config);
+        StartCoroutine(netscore());
     }
-    
+
     // スコア送信
     public void SendScore()
     {
-        if (string.IsNullOrEmpty(nameInputField.text))
+        if (rankingClient == null)
         {
-            Debug.LogWarning("名前を入力してください");
+            ShowError("ランキング機能を初期化できませんでした。");
             return;
         }
-        
-        StartCoroutine(PostScore(nameInputField.text, (int)(PlayerControler.weights*100)));
+
+        if (!SupabaseRankingClient.IsValidStageId(stageId))
+        {
+            ShowError("このステージではランキングを利用できません。");
+            return;
+        }
+
+        string input = nameInputField == null ? string.Empty : nameInputField.text;
+        if (!SupabaseRankingClient.TryValidateDisplayName(input, out string normalizedName, out string validationError))
+        {
+            ShowError(validationError);
+            return;
+        }
+
+        int score = Mathf.RoundToInt(PlayerControler.weights * 100f);
+        if (score < 0 || score > 1500)
+        {
+            ShowError("スコアが送信可能な範囲外です。");
+            return;
+        }
+
+        StartCoroutine(PostScore(normalizedName, score));
     }
 
     // 最高スコア取得
     public void LoadMaxScore()
     {
         StartCoroutine(netscore());
-        //StartCoroutine(getScore());
-        yourScoreText.text = "あなたのスコア: " + PlayerControler.weights.ToString("F2") + "/" + PlayerControler.MaxWeight + "kg";
+        if (yourScoreText != null)
+        {
+            yourScoreText.text = "あなたのスコア: " + PlayerControler.weights.ToString("F2") + "/" + PlayerControler.MaxWeight + "kg";
+        }
     }
 
     private IEnumerator PostScore(string name, int score)
     {
-        WWWForm form = new WWWForm();
-        form.AddField("name", name);
-        form.AddField("score", score);
-        form.AddField("game_id", stageName);
+        SetSendButtonState(false, "送信中...");
+        SupabaseRankingClient.Result<int> result = null;
+        yield return rankingClient.SubmitBestScore(stageId, name, score, value => result = value);
 
-        using (UnityWebRequest www = UnityWebRequest.Post(postUrl, form))
+        if (result != null && result.Success)
         {
-            yield return www.SendWebRequest();
+            Debug.Log("Supabaseへのスコア送信に成功しました。Best: " + result.Value);
+            SetSendButtonState(false, "送信済み");
+            LoadMaxScore();
+            yield break;
+        }
 
-            if (www.result == UnityWebRequest.Result.Success)
+        string message = result?.ErrorMessage ?? "スコアの送信に失敗しました。";
+        Debug.LogError(message);
+        SetSendButtonState(true, "再送信");
+        ShowError(message);
+    }
+
+    public IEnumerator netscore()
+    {
+        if (rankingClient == null)
+        {
+            ShowError("ランキング機能を初期化できませんでした。");
+            yield break;
+        }
+
+        if (!SupabaseRankingClient.IsValidStageId(stageId))
+        {
+            ShowError("このステージではランキングを利用できません。");
+            yield break;
+        }
+
+        if (maxScoreText != null)
+        {
+            maxScoreText.text = "ランキングを読み込み中...";
+        }
+
+        SupabaseRankingClient.Result<List<SupabaseRankingClient.LeaderboardEntry>> result = null;
+        yield return rankingClient.FetchLeaderboard(stageId, value => result = value);
+
+        if (result == null || !result.Success)
+        {
+            string message = result?.ErrorMessage ?? "ランキングの取得に失敗しました。";
+            Debug.LogError(message);
+            ShowError(message);
+            yield break;
+        }
+
+        RenderLeaderboard(result.Value);
+    }
+
+    // Existing scene/prefab event compatibility.
+    public IEnumerator getScore()
+    {
+        yield return netscore();
+    }
+
+    private void RenderLeaderboard(List<SupabaseRankingClient.LeaderboardEntry> entries)
+    {
+        if (maxScoreText == null)
+        {
+            return;
+        }
+
+        if (entries == null || entries.Count == 0)
+        {
+            maxScoreText.text = "まだランキング記録がありません。";
+            return;
+        }
+
+        System.Text.StringBuilder builder = new System.Text.StringBuilder();
+        for (int index = 0; index < entries.Count; index++)
+        {
+            SupabaseRankingClient.LeaderboardEntry entry = entries[index];
+            builder.Append(index + 1)
+                .Append("位　")
+                .Append(entry.display_name)
+                .Append(" : ")
+                .Append(((float)entry.best_score / 100f).ToString("F2"))
+                .Append("kg");
+
+            if (index < entries.Count - 1)
             {
-                Debug.Log($"送信成功: {www.downloadHandler.text}");
-                sendButton.interactable = false;
-                sendButtonText.text = "送信済み";
-                LoadMaxScore(); // 送信後に最新情報を取得
+                builder.AppendLine();
             }
-            else
-            {
-                Debug.LogError($"送信失敗: {www.error} (コード: {www.responseCode})");
-            }
+        }
+
+        maxScoreText.text = builder.ToString();
+    }
+
+    private void ShowError(string message)
+    {
+        Debug.LogWarning(message);
+        if (maxScoreText != null)
+        {
+            maxScoreText.text = message;
         }
     }
 
-    [System.Serializable]
-    private class ScoreData
+    private void SetSendButtonState(bool interactable, string label)
     {
-        public string name;
-        public int score;
-        public string stagename;
+        if (sendButton != null)
+        {
+            sendButton.interactable = interactable;
+        }
+
+        if (sendButtonText != null)
+        {
+            sendButtonText.text = label;
+        }
     }
-
-    [System.Serializable]
-    private class ScoreDataWrapper
-    {
-        public ScoreData[] items;
-    }
-   public IEnumerator netscore()
-   {
-       WWWForm form = new WWWForm();
-       form.AddField("game_id", stageName);
-       // UnityWebRequestを作成してURL_SELECTのページにアクセス
-       using (UnityWebRequest www = UnityWebRequest.Post("https://eiryama7.xsrv.jp/get_score.php", form))
-       {
-                yield return www.SendWebRequest();
-              if (www.result == UnityWebRequest.Result.Success)
-              {
-                  string data = www.downloadHandler.text;
-
-                  // HTMLエンコードされた文字列をデコード
-                  string decodedData = System.Web.HttpUtility.HtmlDecode(data);
-                  testdecode(decodedData);
-                  Debug.Log(decodedData);
-              }
-              else
-              {
-                Debug.LogError($"送信失敗: {www.error} (コード: {www.responseCode})");
-              }
-       }
-   }
-
-   public IEnumerator getScore()
-   {
-       using (UnityWebRequest www = UnityWebRequest.Get("https://eiryama7.xsrv.jp/get_score2.php"))
-       {
-           yield return www.SendWebRequest();
-           if (www.result == UnityWebRequest.Result.Success)
-           {
-               string data = www.downloadHandler.text;
-               string decodedData = System.Web.HttpUtility.HtmlDecode(data);
-               Debug.Log(decodedData);
-           }
-           else
-           {
-               Debug.LogError("エラー: " + www.error);
-           }
-       }
-   }
-   private void testdecode(string jsonData)
-   {
-       maxScoreText.text = null;
-       ScoreData[] scores = JsonUtility.FromJson<ScoreDataWrapper>("{\"items\":" + jsonData + "}").items;
-       for (int i = 0; i < scores.Length; i++)
-       {
-           Debug.Log($"Name: {scores[i].name}, Score: {scores[i].score}");
-           maxScoreText.text += (i+1) +"位　" + $"{scores[i].name} : {(float)scores[i].score / 100 + "Kg"} \n";
-       }
-   }
 }

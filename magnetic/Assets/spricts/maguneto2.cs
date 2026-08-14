@@ -86,13 +86,13 @@ public class maguneto2 : MonoBehaviour
         else
         {
             rb.useGravity = false;
-            rb.velocity = Vector3.zero;
+            rb.linearVelocity = Vector3.zero;
             if(hasreset == false)
             {
                 transform.position = originalPosition;
-                rb.velocity = Vector3.zero;
+                rb.linearVelocity = Vector3.zero;
                 transform.eulerAngles = new Vector3(0, 0, originalRotation.z);
-                rb.velocity = Vector3.zero;
+                rb.linearVelocity = Vector3.zero;
                 rb.freezeRotation = true;
                 hasreset = true;
                 hasrecodeposition = false;

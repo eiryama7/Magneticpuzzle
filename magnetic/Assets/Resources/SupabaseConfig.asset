@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3951cc033ad429c87b1db5542d12ae2, type: 3}
+  m_Name: SupabaseConfig
+  m_EditorClassIdentifier: 
+  projectUrl: https://bciejtdbgjcodbnnefwh.supabase.co
+  publishableKey: sb_publishable_IuuzZGXl1Xc5ohGGZuHwBw_gKCR-GOf
+  requestTimeoutSeconds: 15
+  rankingLimit: 10

@@ -46,7 +46,7 @@ public class balls : MonoBehaviour
             {
                 _beachball.localGravity = new Vector3(0, 0, 0);
             }
-            rb.velocity = Vector3.zero;
+            rb.linearVelocity = Vector3.zero;
             if(hasreset == false)
             {
                 transform.position = originalPosition;

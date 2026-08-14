@@ -3382,12 +3382,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf8a375caf7be4d9cbfc9537f2f48983, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  postUrl: https://eiryama7.xsrv.jp/post_score.php
-  maxScoreUrl: https://eiryama7.xsrv.jp/get_score.php
   nameInputField: {fileID: 1565799940599371872}
   maxScoreText: {fileID: 6063193141234384917}
-  testScore: 100000
-  stageName: 101
   sendButton: {fileID: 1503562723316096996}
   sendButtonText: {fileID: 5294362481694039191}
   yourScoreText: {fileID: 8913868118469918662}

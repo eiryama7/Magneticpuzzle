@@ -153,8 +153,8 @@ public class instantiatemagumeto : MonoBehaviour
                 maguneto2.CanDestroy = true;
                 maguneto2.power = magunets.power;
                 rb.mass = magunets.mass;
-                rb.angularDrag = magunets.angularDrag;
-                rb.drag = magunets.drag;
+                rb.angularDamping = magunets.angularDrag;
+                rb.linearDamping = magunets.drag;
                 if (magunets.arondPower != 0)
                 {
                     rectangle.GetComponent<barmagnet>().power = magunets.arondPower;

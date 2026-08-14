@@ -5,6 +5,12 @@ EditorUserSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 4
   m_ConfigSettings:
+    QuickInstaller_com.unity.purchasing_installRecorded:
+      value: 2550581500
+      flags: 0
+    QuickInstaller_com.unity.services.levelplay_installRecorded:
+      value: 2550581500
+      flags: 0
     RecentlyUsedSceneGuid-0:
       value: 0208525e005059085b5d557311770c124e15192b7b7e7e31287a4931e0b1353d
       flags: 0
@@ -24,10 +30,10 @@ EditorUserSettings:
       value: 5a5757560101590a5d0c0e24427b5d44434e4c7a7b7a23677f2b4565b7b5353a
       flags: 0
     RecentlyUsedSceneGuid-6:
-      value: 545252040357585a095e5e714477094246161c737a2b7431287b1f61e4b1623c
+      value: 0004005307000f580b085f7147775e45151649727b7f7336782a1f64e7b0603d
       flags: 0
     RecentlyUsedSceneGuid-7:
-      value: 0004005307000f580b085f7147775e45151649727b7f7336782a1f64e7b0603d
+      value: 545252040357585a095e5e714477094246161c737a2b7431287b1f61e4b1623c
       flags: 0
     vcSharedLogLevel:
       value: 0d5e400f0650
@@ -48,3 +54,4 @@ EditorUserSettings:
   m_VCAllowAsyncUpdate: 1
   m_VCScanLocalPackagesOnConnect: 1
   m_ArtifactGarbageCollection: 1
+  m_CompressAssetsOnImport: 1
