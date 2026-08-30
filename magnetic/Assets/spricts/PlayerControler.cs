@@ -83,6 +83,7 @@ public class PlayerControler : MonoBehaviour
         HandleCommandKeys();
         UpdateWeightText();
         MoveCameraWithKeyboard();
+        MoveCameraWithMouse();
     }
 
     private void FixedUpdate()
@@ -313,6 +314,29 @@ public class PlayerControler : MonoBehaviour
             Input.GetAxis("Horizontal") * 0.05f,
             Input.GetAxis("Vertical") * 0.05f,
             0f);
+    }
+
+    private void MoveCameraWithMouse()
+    {
+        if (cam == null)
+        {
+            return;
+        }
+
+        // 従来操作を維持し、右クリックを押している間は画面をドラッグ移動します。
+        if (Input.GetMouseButton(1))
+        {
+            float moveX = Input.GetAxis("Mouse X") / Screen.width * 1920f * sensitiveMove * Time.unscaledDeltaTime;
+            float moveY = Input.GetAxis("Mouse Y") / Screen.height * 1080f * sensitiveMove * Time.unscaledDeltaTime;
+            cam.transform.localPosition -= new Vector3(moveX, moveY, 0f);
+        }
+
+        // マウスホイールでカメラの前後位置を変え、拡大・縮小します。
+        float moveZ = Input.GetAxis("Mouse ScrollWheel") * sensitiveZoom;
+        if (!Mathf.Approximately(moveZ, 0f))
+        {
+            cam.transform.position += cam.transform.forward * moveZ;
+        }
     }
 
     private void StartSimulation()

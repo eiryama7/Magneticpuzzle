@@ -46,7 +46,8 @@ public class GameButtonManeger : MonoBehaviour
             return;
         }
 
-        if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape))
+        // 右クリックはカメラ移動に使うため、選択解除はEscだけで行います。
+        if (Input.GetKeyDown(KeyCode.Escape))
         {
             CanselButtons();
         }

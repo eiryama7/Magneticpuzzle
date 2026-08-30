@@ -73,7 +73,8 @@ public class instantiatemagumeto : MonoBehaviour
 
         UpdateCursorPosition();
 
-        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))
+        // 右クリックはカメラ移動に使うため、配置キャンセルはEscだけにします。
+        if (Input.GetKeyDown(KeyCode.Escape))
         {
             CancelSelection();
             return;
@@ -81,8 +82,9 @@ public class instantiatemagumeto : MonoBehaviour
 
         cantinuousinstantiate = Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.LeftControl);
 
-        if (Input.GetMouseButtonDown(0) &&
-            (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
+        // 従来どおり3D側のNotouchタグで配置可否を判断します。
+        // 全画面の透明UIがあるステージでも、配置クリックを遮らないようにします。
+        if (Input.GetMouseButtonDown(0))
         {
             HandlePlacementClick();
         }
