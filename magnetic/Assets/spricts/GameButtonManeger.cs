@@ -41,6 +41,11 @@ public class GameButtonManeger : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (UIInputFocusGuard.IsTextInputFocused)
+        {
+            return;
+        }
+
         if (Input.GetMouseButtonDown(1)　|| Input.GetKeyDown(KeyCode.Escape))
         {
             CanselButtons();

@@ -18,8 +18,13 @@ public class PlayerControler : MonoBehaviour
 
     private Camera cam;
     
-    public 　static float weights; 
-    public static float MaxWeight = 15;
+    public 　static float weights;
+
+    [Header("ステージ重量設定")]
+    [Tooltip("このステージの制限重量です。重量表示・星評価・磁石生成上限に使用されます。")]
+    [SerializeField, Min(0.01f)] private float stageMaxWeight = 15f;
+
+    public static float MaxWeight { get; private set; } = 15f;
     public TextMeshProUGUI weightText;
     [SerializeField] float sensitiveZoom = 2f;
     [SerializeField] private GameObject pauseMenu;
@@ -27,8 +32,15 @@ public class PlayerControler : MonoBehaviour
     private void Awake()
     {
         weights = 0;
-        
+        MaxWeight = Mathf.Max(0.01f, stageMaxWeight);
     }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        stageMaxWeight = Mathf.Max(0.01f, stageMaxWeight);
+    }
+#endif
 
     // Start is called before the first frame update
     void Start()
@@ -45,6 +57,11 @@ public class PlayerControler : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (UIInputFocusGuard.IsTextInputFocused)
+        {
+            return;
+        }
+
         print(weights);
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
@@ -191,6 +208,11 @@ public class PlayerControler : MonoBehaviour
     }
     private void FixedUpdate()
     {
+        if (UIInputFocusGuard.IsTextInputFocused)
+        {
+            return;
+        }
+
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
         if(MoveingObject != null)

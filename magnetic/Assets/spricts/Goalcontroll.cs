@@ -32,6 +32,14 @@ public class Goalcontroll : MonoBehaviour
     [SerializeField] TextMeshProUGUI stagenunberText;
     [SerializeField] GameObject rankingUI;
     bool isgoal = false;
+
+    public static bool HasClearedCurrentStage { get; private set; }
+
+    private void Awake()
+    {
+        HasClearedCurrentStage = false;
+    }
+
     void Start()
     {
         goalCount = 0;
@@ -57,6 +65,7 @@ public class Goalcontroll : MonoBehaviour
                 {
                     resultUI.SetActive(true);
                     isgoal = true;
+                    HasClearedCurrentStage = true;
                     if(Title.ClearCount < stagenunber)
                     {
                         Title.ClearCount = stagenunber;
@@ -105,7 +114,7 @@ public class Goalcontroll : MonoBehaviour
         //if (PlayerControler.Playing == true)
         {
             //Rキーを押した時に実行
-            if (Input.GetKey(KeyCode.R))
+            if (!UIInputFocusGuard.IsTextInputFocused && Input.GetKey(KeyCode.R))
             {
                 restart();
             }
@@ -158,6 +167,7 @@ public class Goalcontroll : MonoBehaviour
         countdown = 3f;
         goalCount = 0;
         isgoal = false;
+        HasClearedCurrentStage = false;
         goalCountText.text = goalCount.ToString() + "/" + MaxBalls.ToString();
     }
     public void nextstage()

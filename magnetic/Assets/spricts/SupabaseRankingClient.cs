@@ -239,6 +239,9 @@ public sealed class SupabaseRankingClient
             case "1-4":
             case "1-5":
             case "1-6":
+            case "1-7":
+            case "2-1":
+                
                 return true;
             default:
                 return false;

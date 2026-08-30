@@ -40,6 +40,12 @@ public class RankingSystem : MonoBehaviour
             return;
         }
 
+        if (!Goalcontroll.HasClearedCurrentStage)
+        {
+            ShowError("ステージをクリアするとスコアを送信できます。");
+            return;
+        }
+
         string input = nameInputField == null ? string.Empty : nameInputField.text;
         if (!SupabaseRankingClient.TryValidateDisplayName(input, out string normalizedName, out string validationError))
         {
@@ -48,7 +54,7 @@ public class RankingSystem : MonoBehaviour
         }
 
         int score = Mathf.RoundToInt(PlayerControler.weights * 100f);
-        if (score < 0 || score > 1500)
+        if (score < 0)
         {
             ShowError("スコアが送信可能な範囲外です。");
             return;
@@ -75,8 +81,8 @@ public class RankingSystem : MonoBehaviour
 
         if (result != null && result.Success)
         {
-            Debug.Log("Supabaseへのスコア送信に成功しました。Best: " + result.Value);
-            SetSendButtonState(false, "送信済み");
+            Debug.Log("Supabaseへのスコア送信に成功しました。Score: " + result.Value);
+            SetSendButtonState(true, "もう一度送信");
             LoadMaxScore();
             yield break;
         }

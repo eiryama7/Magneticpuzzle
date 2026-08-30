@@ -16,7 +16,7 @@ create table if not exists public.leaderboard_scores (
         or (auth_user_id is null and legacy_player_key is not null)
     ),
     constraint leaderboard_stage_check check (
-        stage_id in ('1-1', '1-2', '1-3', '1-4', '1-5', '1-6')
+        stage_id in ('1-1', '1-2', '1-3', '1-4', '1-5', '1-6', '1-7', '2-1')
     ),
     constraint leaderboard_name_length_check check (
         char_length(btrim(display_name)) between 1 and 16
@@ -24,12 +24,12 @@ create table if not exists public.leaderboard_scores (
     constraint leaderboard_name_characters_check check (
         display_name !~ '[<>[:cntrl:]]'
     ),
-    constraint leaderboard_score_check check (best_score between 0 and 1500)
+    constraint leaderboard_score_check check (best_score >= 0)
 );
 
-create unique index if not exists leaderboard_auth_user_stage_unique
-    on public.leaderboard_scores (auth_user_id, stage_id)
-    where auth_user_id is not null;
+-- Older versions allowed only one row per authenticated user and stage. Rankings
+-- now keep every accepted submission, so this unique index must not exist.
+drop index if exists public.leaderboard_auth_user_stage_unique;
 
 create unique index if not exists leaderboard_legacy_user_stage_unique
     on public.leaderboard_scores (legacy_player_key, stage_id)
@@ -39,6 +39,18 @@ create index if not exists leaderboard_stage_ranking_index
     on public.leaderboard_scores (stage_id, best_score asc, updated_at asc);
 
 alter table public.leaderboard_scores enable row level security;
+
+create table if not exists public.leaderboard_submission_limits (
+    auth_user_id uuid not null,
+    stage_id text not null,
+    last_submitted_at timestamptz not null,
+    primary key (auth_user_id, stage_id),
+    constraint leaderboard_submission_limit_stage_check check (
+        stage_id in ('1-1', '1-2', '1-3', '1-4', '1-5', '1-6', '1-7', '2-1')
+    )
+);
+
+alter table public.leaderboard_submission_limits enable row level security;
 
 drop policy if exists "Authenticated players can read leaderboard" on public.leaderboard_scores;
 create policy "Authenticated players can read leaderboard"
@@ -50,6 +62,7 @@ create policy "Authenticated players can read leaderboard"
 -- Direct writes are intentionally unavailable. All writes go through submit_best_score.
 revoke all on table public.leaderboard_scores from anon, authenticated;
 grant select on table public.leaderboard_scores to authenticated;
+revoke all on table public.leaderboard_submission_limits from anon, authenticated;
 
 create or replace function public.submit_best_score(
     p_stage_id text,
@@ -65,13 +78,13 @@ declare
     v_user_id uuid := auth.uid();
     v_display_name text := btrim(p_display_name);
     v_now timestamptz := clock_timestamp();
-    v_best_score integer;
+    v_allowed_at timestamptz;
 begin
     if v_user_id is null then
         raise exception using errcode = '42501', message = 'Authentication is required.';
     end if;
 
-    if p_stage_id is null or p_stage_id not in ('1-1', '1-2', '1-3', '1-4', '1-5', '1-6') then
+    if p_stage_id is null or p_stage_id not in ('1-1', '1-2', '1-3', '1-4', '1-5', '1-6', '1-7', '2-1') then
         raise exception using errcode = '22023', message = 'Invalid stage ID.';
     end if;
 
@@ -81,10 +94,34 @@ begin
         raise exception using errcode = '22023', message = 'Invalid display name.';
     end if;
 
-    if p_score is null or p_score not between 0 and 1500 then
+    if p_score is null or p_score < 0 then
         raise exception using errcode = '22023', message = 'Invalid score.';
     end if;
 
+    -- Serialize submissions per user and stage, and enforce the interval without
+    -- updating an existing leaderboard row.
+    insert into public.leaderboard_submission_limits (
+        auth_user_id,
+        stage_id,
+        last_submitted_at
+    )
+    values (
+        v_user_id,
+        p_stage_id,
+        v_now
+    )
+    on conflict (auth_user_id, stage_id)
+    do update set
+        last_submitted_at = excluded.last_submitted_at
+    where public.leaderboard_submission_limits.last_submitted_at <= v_now - interval '5 seconds'
+    returning last_submitted_at into v_allowed_at;
+
+    if v_allowed_at is null then
+        raise exception using errcode = 'P0001', message = 'Please wait 5 seconds before submitting again.';
+    end if;
+
+    -- Every accepted submission is an independent leaderboard entry. A later
+    -- name or worse score therefore cannot overwrite an earlier first place.
     insert into public.leaderboard_scores (
         auth_user_id,
         legacy_player_key,
@@ -102,24 +139,9 @@ begin
         p_score,
         v_now,
         v_now
-    )
-    on conflict (auth_user_id, stage_id) where auth_user_id is not null
-    do update set
-        display_name = excluded.display_name,
-        best_score = least(public.leaderboard_scores.best_score, excluded.best_score),
-        last_submitted_at = v_now,
-        updated_at = case
-            when excluded.best_score < public.leaderboard_scores.best_score then v_now
-            else public.leaderboard_scores.updated_at
-        end
-    where public.leaderboard_scores.last_submitted_at <= v_now - interval '5 seconds'
-    returning best_score into v_best_score;
+    );
 
-    if v_best_score is null then
-        raise exception using errcode = 'P0001', message = 'Please wait 5 seconds before submitting again.';
-    end if;
-
-    return v_best_score;
+    return p_score;
 end;
 $$;
 
@@ -127,7 +149,7 @@ revoke execute on function public.submit_best_score(text, text, integer) from pu
 grant execute on function public.submit_best_score(text, text, integer) to authenticated;
 
 comment on table public.leaderboard_scores is
-    'Stage leaderboards. Authenticated rows are mutable only through submit_best_score; legacy rows are read-only.';
+    'Append-only stage leaderboard entries. Legacy rows and authenticated submissions are never overwritten by the RPC.';
 
 comment on function public.submit_best_score(text, text, integer) is
-    'Atomically stores only a player''s lowest score per stage and enforces a five-second submission interval.';
+    'Appends each accepted score as an independent entry and enforces a five-second submission interval.';

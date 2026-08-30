@@ -236,9 +236,15 @@ m_ResolvedPackages:
     - 2.11.4
     - 2.12.4
     - 2.13.3
+    - 2.13.4
+    - 2.13.5
+    - 2.13.6
     compatible:
     - 2.12.4
     - 2.13.3
+    - 2.13.4
+    - 2.13.5
+    - 2.13.6
     recommended: 2.12.4
     deprecated: []
   dependencies: []
@@ -684,9 +690,11 @@ m_ResolvedPackages:
     - 1.8.10
     - 1.8.11
     - 1.8.12
+    - 1.8.13
     compatible:
     - 1.8.12
-    recommended: 1.8.12
+    - 1.8.13
+    recommended: 1.8.13
     deprecated: []
   dependencies:
   - name: com.unity.modules.audio
@@ -938,9 +946,11 @@ m_ResolvedPackages:
     - 1.9.9
     - 1.9.10
     - 1.9.11
+    - 1.9.12
     compatible:
     - 1.9.11
-    recommended: 1.9.11
+    - 1.9.12
+    recommended: 1.9.12
     deprecated:
     - 1.8.0-pre.1
   dependencies:
@@ -4410,10 +4420,12 @@ m_ResolvedPackages:
     - 2.0.25
     - 2.0.26
     - 2.0.27
+    - 2.0.28
     compatible:
     - 2.0.26
     - 2.0.27
-    recommended: 2.0.27
+    - 2.0.28
+    recommended: 2.0.28
     deprecated: []
   dependencies:
   - name: com.unity.test-framework

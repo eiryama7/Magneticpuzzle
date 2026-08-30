@@ -30,7 +30,7 @@ where name is null
    or char_length(btrim(name)) not between 1 and 16
    or btrim(name) ~ '[<>[:cntrl:]]'
    or score is null
-   or score not between 0 and 1500;
+   or score < 0;
 
 begin;
 
@@ -50,7 +50,7 @@ with normalized as (
       and name is not null
       and char_length(btrim(name)) between 1 and 16
       and btrim(name) !~ '[<>[:cntrl:]]'
-      and score between 0 and 1500
+      and score >= 0
 ),
 best_legacy_scores as (
     select distinct on (legacy_key, game_id)

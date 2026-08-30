@@ -488,6 +488,7 @@
 "Assets/spricts/SupabaseConfig.cs"
 "Assets/spricts/SupabaseRankingClient.cs"
 "Assets/spricts/Title.cs"
+"Assets/spricts/UIInputFocusGuard.cs"
 "Assets/spricts/balls.cs"
 "Assets/spricts/barmagnet.cs"
 "Assets/spricts/beachball.cs"

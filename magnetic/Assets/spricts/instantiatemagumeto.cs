@@ -46,6 +46,11 @@ public class instantiatemagumeto : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (UIInputFocusGuard.IsTextInputFocused)
+        {
+            return;
+        }
+
         RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasTransform, Input.mousePosition, canvas.worldCamera, out var mousePosition);
         cursorTransform.anchoredPosition = new Vector2(mousePosition.x , mousePosition.y - 95);
         Ray toray = Camera.main.ScreenPointToRay(Input.mousePosition);

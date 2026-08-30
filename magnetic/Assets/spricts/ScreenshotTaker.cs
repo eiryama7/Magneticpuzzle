@@ -8,6 +8,11 @@ public class ScreenshotTaker : MonoBehaviour
 
     void Update()
     {
+        if (UIInputFocusGuard.IsTextInputFocused)
+        {
+            return;
+        }
+
         if (Input.GetKeyDown(KeyCode.O)) // Pキーで撮影
         {
             string filename = $"screenshot_{counter}_{SceneManager.GetActiveScene().name}.png";

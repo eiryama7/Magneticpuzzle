@@ -15,6 +15,11 @@ public class magneto : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (UIInputFocusGuard.IsTextInputFocused)
+        {
+            return;
+        }
+
         if (Input.GetKey(KeyCode.S))
         {
             SkyokuON = true;
