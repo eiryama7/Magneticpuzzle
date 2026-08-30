@@ -1,8 +1,9 @@
 using System;
-using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class Title : MonoBehaviour
 {
@@ -11,39 +12,119 @@ public class Title : MonoBehaviour
     [SerializeField] private string[] StageNames;
     [SerializeField] private EventSystem eventSystem;
     [SerializeField] private GameObject[] StageButtons;
-    [SerializeField] static public int ClearCount　= 0;
-// Start is called before the first frame update
+
+    [Header("任意: ステージ別記録表示")]
+    [Tooltip("未設定でも動作します。設定すると最高星数と最小重量を表示します。")]
+    [SerializeField] private TextMeshProUGUI[] StageRecordTexts;
+
+    // 既存コードからの参照を保ちつつ、起動時にPlayerPrefsの保存値と同期します。
+    public static int ClearCount = 0;
+
     void Start()
     {
-        for (int i = 0; i <= ClearCount; i++)
+        ClearCount = Mathf.Max(ClearCount, GameProgressStore.MaxClearedStage);
+        UpdateStageButtons();
+        UpdateStageRecords();
+    }
+
+    private void UpdateStageButtons()
+    {
+        if (StageButtons == null || StageButtons.Length == 0)
         {
-            StageButtons[i].GetComponent<UnityEngine.UI.Button>().interactable = true;
+            return;
+        }
+
+        int lastUnlockedIndex = Mathf.Clamp(ClearCount, 0, StageButtons.Length - 1);
+        for (int index = 0; index < StageButtons.Length; index++)
+        {
+            if (StageButtons[index] != null && StageButtons[index].TryGetComponent(out Button button))
+            {
+                button.interactable = index <= lastUnlockedIndex;
+            }
         }
     }
 
-    // Update is called once per frame
-    void Update()
+    private void UpdateStageRecords()
     {
-        
+        if (StageRecordTexts == null || StageNames == null)
+        {
+            return;
+        }
+
+        int recordCount = Mathf.Min(StageRecordTexts.Length, StageNames.Length);
+        for (int index = 0; index < recordCount; index++)
+        {
+            TextMeshProUGUI recordText = StageRecordTexts[index];
+            if (recordText == null)
+            {
+                continue;
+            }
+
+            int stars = GameProgressStore.GetBestStars(StageNames[index]);
+            if (GameProgressStore.TryGetBestWeight(StageNames[index], out float bestWeight))
+            {
+                recordText.text = "★" + stars + "  " + bestWeight.ToString("F2") + "kg";
+            }
+            else
+            {
+                recordText.text = "未クリア";
+            }
+        }
     }
 
     public void Gamestart()
     {
         SceneManager.LoadScene("1-1");
     }
+
     public void Stageselect()
     {
-        MainMenu.SetActive(false);
-        StageSelect.SetActive(true);
+        if (MainMenu != null)
+        {
+            MainMenu.SetActive(false);
+        }
+        if (StageSelect != null)
+        {
+            StageSelect.SetActive(true);
+        }
+        UpdateStageRecords();
     }
+
     public void ToMainMenu()
     {
-        MainMenu.SetActive(true);
-        StageSelect.SetActive(false);
+        if (MainMenu != null)
+        {
+            MainMenu.SetActive(true);
+        }
+        if (StageSelect != null)
+        {
+            StageSelect.SetActive(false);
+        }
     }
+
     public void StageSelectButton(GameObject clickedButton)
     {
-        var StageID = (eventSystem.currentSelectedGameObject.name);
-        SceneManager.LoadScene(StageNames[Int32.TryParse(StageID, out int result) ? result : 0]);
+        GameObject selectedButton = clickedButton;
+        if (selectedButton == null && eventSystem != null)
+        {
+            selectedButton = eventSystem.currentSelectedGameObject;
+        }
+
+        if (selectedButton == null || StageNames == null || StageNames.Length == 0)
+        {
+            return;
+        }
+
+        // ボタン名が不正でも配列範囲外へアクセスしないようにします。
+        if (!Int32.TryParse(selectedButton.name, out int stageIndex))
+        {
+            stageIndex = 0;
+        }
+        stageIndex = Mathf.Clamp(stageIndex, 0, StageNames.Length - 1);
+
+        if (!string.IsNullOrWhiteSpace(StageNames[stageIndex]))
+        {
+            SceneManager.LoadScene(StageNames[stageIndex]);
+        }
     }
 }

@@ -1,25 +1,20 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using Image = UnityEngine.UIElements.Image;
-using UnityEngine.UI;
 
+// Unityシーンとの互換性を守るため、既存のクラス名「Goalcontroll」は変更していません。
 public class Goalcontroll : MonoBehaviour
 {
-    GameObject Goal;
-    BoxCollider bc;
     public List<GameObject> goalList = new List<GameObject>();
     [SerializeField] TextMeshProUGUI goalCountText;
     private int goalCount;
-
     private int MaxBalls;
 
     [SerializeField] private GameObject balls;
 
-    private float countdown = 3f;
+    private const float GoalHoldSeconds = 3f;
+    private float countdown = GoalHoldSeconds;
     [SerializeField] TextMeshProUGUI countdownText;
 
     [SerializeField] private GameObject resultUI;
@@ -27,7 +22,7 @@ public class Goalcontroll : MonoBehaviour
     [SerializeField] public Sprite hosiImage;
     [SerializeField] public Sprite hoshiImageiitro;
     [SerializeField] private GameObject[] hosiImages;
-    // Start is called before the first frame update
+
     [SerializeField] int stagenunber;
     [SerializeField] TextMeshProUGUI stagenunberText;
     [SerializeField] GameObject rankingUI;
@@ -42,156 +37,228 @@ public class Goalcontroll : MonoBehaviour
 
     void Start()
     {
-        goalCount = 0;
-        MaxBalls = balls.transform.childCount;
-        countdownText.text = null;
-        resultUI.SetActive(false);
-        camerafilm.SetActive(false);
-        rankingUI.SetActive(false);
-        stagenunberText.text = SceneManager.GetActiveScene().name;
+        MaxBalls = balls != null ? balls.transform.childCount : 0;
+        ResetGoalState();
+
+        if (stagenunberText != null)
+        {
+            stagenunberText.text = SceneManager.GetActiveScene().name;
+        }
     }
 
-    // Update is called once per frame
     void Update()
     {
-        goalCountText.text = goalCount.ToString() + "/" + MaxBalls.ToString();
-        if (goalCount == MaxBalls)
+        // 破棄済みオブジェクトがリストへ残ってもカウントしないよう整理します。
+        goalList.RemoveAll(goalObject => goalObject == null);
+        UpdateGoalCount();
+
+        bool allBallsInGoal = MaxBalls > 0 && goalCount == MaxBalls;
+        if (PlayerControler.Playing && allBallsInGoal)
         {
             countdown -= Time.deltaTime;
-            countdownText.text = countdown.ToString("F1");
-            if (countdown <= 0)
+            if (countdownText != null)
             {
-                if (isgoal == false)
-                {
-                    resultUI.SetActive(true);
-                    isgoal = true;
-                    HasClearedCurrentStage = true;
-                    if(Title.ClearCount < stagenunber)
-                    {
-                        Title.ClearCount = stagenunber;
-                    }
-                }
-                countdownText.text = null;
-                camerafilm.SetActive(true);
-                Time.timeScale = 0;
-                float weight = PlayerControler.weights;
-                float maxWeight = PlayerControler.MaxWeight;
-                print(weight + " " + maxWeight);
-                if (weight < maxWeight / 2)
-                {
-                    print("星3" );
-                    for(int i = 0; i < 3; i++)
-                    {
-                        hosiImages[i].GetComponent<UnityEngine.UI.Image>().sprite = hoshiImageiitro;
-                    }
-                }
-                else if(weight < maxWeight * 0.75f)
-                {
-                    print("星2");
-                    for(int i = 0; i < 2; i++)
-                    {
-                        hosiImages[i].GetComponent<UnityEngine.UI.Image>().sprite = hoshiImageiitro;
-                    }
-                }
-                else if (weight < maxWeight)
-                {
-                    print("星1");
-                    hosiImages[0].GetComponent<UnityEngine.UI.Image>().sprite = hoshiImageiitro;
-                }
-                else
-                {
-                    print("星0");
-                }
-                //ゴールに関する処理
+                countdownText.text = Mathf.Max(0f, countdown).ToString("F1");
+            }
+
+            if (countdown <= 0f && !isgoal)
+            {
+                CompleteStage();
             }
         }
-        else
+        else if (!isgoal)
         {
-            countdown = 3f;
+            ResetCountdown();
+        }
+
+        if (!UIInputFocusGuard.IsTextInputFocused && Input.GetKeyDown(KeyCode.R))
+        {
+            restart();
+        }
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        GameObject goalObject = GetGoalObject(other);
+        if (goalObject != null && IsGoalTarget(goalObject) && !goalList.Contains(goalObject))
+        {
+            goalList.Add(goalObject);
+            UpdateGoalCount();
+        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        GameObject goalObject = GetGoalObject(other);
+        if (goalObject != null && goalList.Remove(goalObject))
+        {
+            UpdateGoalCount();
+        }
+    }
+
+    private static GameObject GetGoalObject(Collider other)
+    {
+        if (other == null)
+        {
+            return null;
+        }
+
+        return other.attachedRigidbody != null ? other.attachedRigidbody.gameObject : other.gameObject;
+    }
+
+    private static bool IsGoalTarget(GameObject target)
+    {
+        return target.CompareTag("Fe") || target.CompareTag("beachball") || target.CompareTag("Superball");
+    }
+
+    private void UpdateGoalCount()
+    {
+        goalCount = goalList.Count;
+        if (goalCountText != null)
+        {
+            goalCountText.text = goalCount + "/" + MaxBalls;
+        }
+    }
+
+    private void CompleteStage()
+    {
+        isgoal = true;
+        HasClearedCurrentStage = true;
+        PlayerControler.MarkCleared();
+
+        float weight = PlayerControler.weights;
+        int stars = StageScoreCalculator.CalculateStars(weight, PlayerControler.MaxWeight);
+        ApplyStarImages(stars);
+
+        string stageId = SceneManager.GetActiveScene().name;
+        GameProgressStore.RecordClear(stageId, stagenunber, stars, weight);
+        Title.ClearCount = Mathf.Max(Title.ClearCount, stagenunber);
+
+        if (resultUI != null)
+        {
+            resultUI.SetActive(true);
+        }
+        if (camerafilm != null)
+        {
+            camerafilm.SetActive(true);
+        }
+        if (countdownText != null)
+        {
             countdownText.text = null;
         }
 
-        //if (PlayerControler.Playing == true)
-        {
-            //Rキーを押した時に実行
-            if (!UIInputFocusGuard.IsTextInputFocused && Input.GetKey(KeyCode.R))
-            {
-                restart();
-            }
-                
-        }
+        Time.timeScale = 0f;
     }
-    private void OnTriggerEnter(Collider other)
+
+    private void ApplyStarImages(int stars)
     {
-        if (other.gameObject.tag == "Fe" || other.gameObject.tag == "beachball" || other.gameObject.tag == "Superball")
+        if (hosiImages == null)
         {
-            if(!goalList.Contains(other.gameObject))
-            {
-                goalList.Add(other.gameObject);
-            }
+            return;
         }
-    }
-    private void OnTriggerExit(Collider other)
-    {
-        if (other.gameObject.tag == "Fe" || other.gameObject.tag == "beachball" || other.gameObject.tag == "Superball")
+
+        for (int index = 0; index < hosiImages.Length; index++)
         {
-            if (goalList.Contains(other.gameObject))
+            if (hosiImages[index] == null || !hosiImages[index].TryGetComponent(out UnityEngine.UI.Image image))
             {
-                goalList.Remove(other.gameObject);
+                continue;
             }
+
+            image.sprite = index < stars ? hoshiImageiitro : hosiImage;
         }
     }
 
-    private void OnTriggerStay(Collider other)
+    private void ResetCountdown()
     {
-        goalCount = goalList.Count;
-        Debug.Log(goalCount);
+        countdown = GoalHoldSeconds;
+        if (countdownText != null)
+        {
+            countdownText.text = null;
+        }
     }
+
+    private void ResetGoalState()
+    {
+        Time.timeScale = 1f;
+        goalList.Clear();
+        goalCount = 0;
+        isgoal = false;
+        HasClearedCurrentStage = false;
+        PlayerControler.ResetSimulationState();
+        ResetCountdown();
+        ApplyStarImages(0);
+        UpdateGoalCount();
+
+        if (resultUI != null)
+        {
+            resultUI.SetActive(false);
+        }
+        if (camerafilm != null)
+        {
+            camerafilm.SetActive(false);
+        }
+        if (rankingUI != null)
+        {
+            rankingUI.SetActive(false);
+        }
+    }
+
     public void RestartGame()
     {
-        Time.timeScale = 1;
+        Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-        countdown = 3f;
     }
 
     public void Gotitle()
     {
-        Time.timeScale = 1;
-        countdown = 3f;
+        Time.timeScale = 1f;
         SceneManager.LoadScene("Title");
     }
 
+    // 既存のRキー用リセット処理です。各ボール・磁石の既存リセット処理と共存します。
     public void restart()
     {
-        Time.timeScale = 1;
-        countdown = 3f;
-        goalCount = 0;
-        isgoal = false;
-        HasClearedCurrentStage = false;
-        goalCountText.text = goalCount.ToString() + "/" + MaxBalls.ToString();
+        ResetGoalState();
     }
+
     public void nextstage()
     {
-        Time.timeScale = 1;
-        countdown = 3f;
-        if (stagenunber != 6)
+        Time.timeScale = 1f;
+        Scene activeScene = SceneManager.GetActiveScene();
+        int nextBuildIndex = activeScene.buildIndex + 1;
+
+        // Build Settingsの次のシーンを使い、最終ステージ番号「6」への直書きをなくします。
+        if (activeScene.buildIndex >= 0 && nextBuildIndex < SceneManager.sceneCountInBuildSettings)
         {
-            SceneManager.LoadScene("1-" + (stagenunber + 1).ToString());
+            SceneManager.LoadScene(nextBuildIndex);
         }
         else
         {
             Gotitle();
         }
     }
+
     public void ranking()
     {
-        rankingUI.SetActive(true);
-        resultUI.SetActive(false);
+        if (rankingUI != null)
+        {
+            rankingUI.SetActive(true);
+        }
+        if (resultUI != null)
+        {
+            resultUI.SetActive(false);
+        }
     }
 
     public void result()
     {
-        rankingUI.SetActive(false);
-        resultUI.SetActive(true);
+        if (rankingUI != null)
+        {
+            rankingUI.SetActive(false);
+        }
+        if (resultUI != null)
+        {
+            resultUI.SetActive(true);
+        }
     }
 }
