@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 // Unityシーンとの互換性を守るため、既存のクラス名「PlayerControler」は変更していません。
 public class PlayerControler : MonoBehaviour
@@ -127,12 +126,6 @@ public class PlayerControler : MonoBehaviour
             return;
         }
 
-        // UIボタンを押したクリックが背後の磁石選択へ伝わらないようにします。
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-        {
-            return;
-        }
-
         Camera activeCamera = Camera.main != null ? Camera.main : cam;
         if (activeCamera == null)
         {
@@ -148,7 +141,13 @@ public class PlayerControler : MonoBehaviour
         GameObject hitRoot = hit.collider.transform.root.gameObject;
         if (hitRoot.CompareTag("Maguneto"))
         {
-            SelectMagnet(hitRoot);
+            maguneto2 hitMagnet = hitRoot.GetComponent<maguneto2>();
+
+            // ステージ初期配置は固定したまま、プレイヤーが配置した磁石だけ再編集できます。
+            if (hitMagnet != null && hitMagnet.CanDestroy)
+            {
+                SelectMagnet(hitRoot);
+            }
             return;
         }
 
