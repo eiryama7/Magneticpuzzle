@@ -17,9 +17,10 @@ public class Magunets
         this.MagunetPrefab = magunetPrefab;
         this.power = power;
         this.arondPower = arondPower;
-        this.drag = 1f;
-        this.mass = 1.5f;
-        this.angularDrag = 0.5f;
+        // 引数を無視すると磁石ごとの物理設定が反映されないため、そのまま保持します。
+        this.drag = drag;
+        this.mass = mass;
+        this.angularDrag = angularDrag;
         this.magunetMaterial = magunetMaterial;
         this.ClearMaterial = clearMaterial;
     }

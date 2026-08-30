@@ -1,11 +1,8 @@
-using System.Collections;
-using System.Collections.Generic;
-using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 
+// Unityシーンとの互換性を守るため、既存のクラス名「GameButtonManeger」は変更していません。
 public class GameButtonManeger : MonoBehaviour
 {
     [Header("ノーマルボタンスプライン")]
@@ -35,7 +32,10 @@ public class GameButtonManeger : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        E_OnOffButtonImage = E_OnOffButton.GetComponent<UnityEngine.UI.Image>();
+        if (E_OnOffButton != null)
+        {
+            E_OnOffButtonImage = E_OnOffButton.GetComponent<UnityEngine.UI.Image>();
+        }
     }
 
     // Update is called once per frame
@@ -46,9 +46,15 @@ public class GameButtonManeger : MonoBehaviour
             return;
         }
 
-        if (Input.GetMouseButtonDown(1)　|| Input.GetKeyDown(KeyCode.Escape))
+        // 右クリックはカメラ移動に使うため、選択解除はEscだけで行います。
+        if (Input.GetKeyDown(KeyCode.Escape))
         {
             CanselButtons();
+        }
+
+        if (E_OnOffButtonImage == null)
+        {
+            return;
         }
 
         if (PlayerControler.electromagnetic == true)
@@ -64,8 +70,12 @@ public class GameButtonManeger : MonoBehaviour
     public void Buttons()
     {
         CanselButtons();
-        GameObject OnButton = EventSystem.current.currentSelectedGameObject;
-        UnityEngine.UI.Image button = OnButton.GetComponent<UnityEngine.UI.Image>();
+        GameObject OnButton = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+        if (OnButton == null || !OnButton.TryGetComponent(out UnityEngine.UI.Image button))
+        {
+            return;
+        }
+
         GameButtonUI buttonUI = new GameButtonUI(nomal_button_sprite, selectnormal, OnButton.name);
         if (OnButton.name == "nomal1")
         {
@@ -94,8 +104,20 @@ public class GameButtonManeger : MonoBehaviour
     public void  CanselButtons()
     {
         if (BeforeButton != null)
-        { 
-            BeforeButton.GetComponent<UnityEngine.UI.Image>().sprite = BeforeButtonImage;
+        {
+            if (BeforeButton.TryGetComponent(out UnityEngine.UI.Image image))
+            {
+                image.sprite = BeforeButtonImage;
+            }
+
+            BeforeButton = null;
+            BeforeButtonImage = null;
         }
+    }
+
+    // 新しく呼ぶコードでは正しい綴りを使えるよう、既存メソッドと共存する別名を用意します。
+    public void CancelButtons()
+    {
+        CanselButtons();
     }
 }

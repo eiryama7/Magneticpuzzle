@@ -24,12 +24,14 @@ public class maguneto2 : MonoBehaviour
     public GameObject Player;
     PlayerControler PlayerControler;
     [SerializeField] public bool CanDestroy = false;
+
+    // 複数のコライダーと重なった場合でも、1つ抜けただけで解除されないよう記録します。
+    private readonly HashSet<Collider> overlappingColliders = new HashSet<Collider>();
     // Start is called before the first frame update
     void Start()
     {
         thisCollider = gameObject.GetComponent<BoxCollider>();
         Player = GameObject.Find("MainCamera");
-        float volume = 0;
         originalPosition = transform.position;
         originalRotation = transform.eulerAngles;
         rb = gameObject.GetComponent<Rigidbody>();
@@ -37,9 +39,7 @@ public class maguneto2 : MonoBehaviour
         //このオブジェクトの体積を計算して、その値をPlayerControlerのweightsに加算する 
         if (CanDestroy == true)
         {
-            volume = transform.localScale.x * transform.localScale.y * transform.localScale.z;
-                PlayerControler.weights += volume * 5 * (power/ 47.75f);
-            print(volume);
+            PlayerControler.weights += MagnetWeightCalculator.Calculate(transform.localScale, power);
         }
         rb.freezeRotation = true;
         
@@ -96,21 +96,36 @@ public class maguneto2 : MonoBehaviour
                 rb.freezeRotation = true;
                 hasreset = true;
                 hasrecodeposition = false;
+                overlappingColliders.Clear();
                 overlapping = false;
             }
         }
     }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        RegisterOverlap(other);
+    }
+
     private void OnTriggerStay(Collider other)
-    { 
-        overlapping = true;
-        print("重なってる" + other.name);
+    {
+        RegisterOverlap(other);
     }
 
     private void OnTriggerExit(Collider other)
     {
-        //if (PlayerControler.Playing == false)
+        overlappingColliders.Remove(other);
+        overlapping = overlappingColliders.Count > 0;
+    }
+
+    private void RegisterOverlap(Collider other)
+    {
+        if (other == null)
         {
-            overlapping = false;
+            return;
         }
+
+        overlappingColliders.Add(other);
+        overlapping = true;
     }
 }
