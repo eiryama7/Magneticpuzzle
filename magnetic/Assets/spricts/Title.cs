@@ -23,6 +23,7 @@ public class Title : MonoBehaviour
     private void Start()
     {
         ClearCount = Mathf.Max(ClearCount, GameProgressStore.MaxClearedStage);
+        EnsureStageSelectHeader();
         UpdateStageButtons();
         UpdateStageRecords();
     }
@@ -40,6 +41,8 @@ public class Title : MonoBehaviour
             if (IsEnhancedStage(index))
             {
                 TextMeshProUGUI runtimeLabel = EnsureRuntimeRecordLabel(button);
+                ApplyStageButtonLayout(button, index);
+                ApplyRecordPanelColor(button, index);
                 if (runtimeLabel != null) runtimeLabel.text = BuildRecordText(index);
             }
         }
@@ -96,38 +99,79 @@ public class Title : MonoBehaviour
     {
         if (StageNames == null || index < 0 || index >= StageNames.Length) return string.Empty;
         string sceneName = StageNames[index];
-        if (!IsSceneInBuildSettings(sceneName)) return "ステージ " + (index + 1) + "\n利用不可";
+        if (!IsSceneInBuildSettings(sceneName)) return "<b>利用不可</b>\nステージデータがありません";
 
         StageRecord record = GameProgressStore.GetRecord(sceneName);
-        string status = record.cleared ? "クリア済み" : "未クリア";
-        string lockText = index > ClearCount ? "\n🔒 ロック中" : "";
+        if (index > ClearCount)
+        {
+            return "<color=#F6D365><b>ロック中</b></color>\n前のステージをクリアすると\nプレイできます";
+        }
+        if (!record.cleared)
+        {
+            return "<color=#9CCBFF><b>未クリア</b></color>\n記録はまだありません";
+        }
+
         string weight = record.hasBestWeight ? record.bestWeight.ToString("F2") + "kg" : "--";
         string magnets = record.hasBestMagnetCount ? record.bestMagnetCount + "本" : "--";
         string time = record.hasBestTime ? record.bestTime.ToString("F1") + "秒" : "--";
         string operations = record.hasBestOperations ? record.bestOperations + "回" : "--";
-        return "ステージ " + (index + 1) + "\n" + status + lockText +
-            "\n★ " + record.bestStars + "　重量 " + weight +
-            "\n磁石 " + magnets + "　時間 " + time + "　操作 " + operations;
+        return "<color=#82E6A0><b>クリア済み　" + BuildStars(record.bestStars) + "</b></color>" +
+            "\n重量  " + weight +
+            "\n磁石 " + magnets + "　時間 " + time +
+            "\n操作 " + operations;
     }
 
     private static TextMeshProUGUI EnsureRuntimeRecordLabel(Button button)
     {
-        Transform existing = button.transform.Find("MagneticPuzzleStageRecord");
+        Transform existing = button.transform.Find("MagneticPuzzleRecordPanel/MagneticPuzzleStageRecord") ??
+            button.transform.Find("MagneticPuzzleStageRecord");
         if (existing != null) return existing.GetComponent<TextMeshProUGUI>();
 
         TextMeshProUGUI sourceLabel = button.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (sourceLabel != null)
+        {
+            // 既存の「1-1」表示は上半分だけに置き、記録表示と重ならないようにします。
+            RectTransform sourceRect = sourceLabel.rectTransform;
+            sourceRect.anchorMin = new Vector2(0.06f, 0.51f);
+            sourceRect.anchorMax = new Vector2(0.94f, 0.94f);
+            sourceRect.offsetMin = Vector2.zero;
+            sourceRect.offsetMax = Vector2.zero;
+            sourceLabel.alignment = TextAlignmentOptions.Center;
+            sourceLabel.enableAutoSizing = true;
+            sourceLabel.fontSizeMin = 36f;
+            sourceLabel.fontSizeMax = 72f;
+            sourceLabel.color = new Color(0.035f, 0.055f, 0.08f, 1f);
+            sourceLabel.raycastTarget = false;
+        }
+
+        GameObject panelObject = new GameObject("MagneticPuzzleRecordPanel", typeof(RectTransform), typeof(Image));
+        panelObject.transform.SetParent(button.transform, false);
+        RectTransform panelRect = panelObject.GetComponent<RectTransform>();
+        panelRect.anchorMin = new Vector2(0.055f, 0.055f);
+        panelRect.anchorMax = new Vector2(0.945f, 0.51f);
+        panelRect.offsetMin = Vector2.zero;
+        panelRect.offsetMax = Vector2.zero;
+        Image panelImage = panelObject.GetComponent<Image>();
+        panelImage.color = new Color(0.045f, 0.09f, 0.16f, 0.94f);
+        panelImage.raycastTarget = false;
+
         GameObject labelObject = new GameObject("MagneticPuzzleStageRecord", typeof(RectTransform));
-        labelObject.transform.SetParent(button.transform, false);
+        labelObject.transform.SetParent(panelObject.transform, false);
         RectTransform rect = labelObject.GetComponent<RectTransform>();
         rect.anchorMin = Vector2.zero;
-        rect.anchorMax = new Vector2(1f, 0.52f);
-        rect.offsetMin = new Vector2(8f, 8f);
-        rect.offsetMax = new Vector2(-8f, -4f);
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = new Vector2(10f, 8f);
+        rect.offsetMax = new Vector2(-10f, -6f);
         TextMeshProUGUI label = labelObject.AddComponent<TextMeshProUGUI>();
-        label.fontSize = 17f;
+        label.fontSize = 22f;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 15f;
+        label.fontSizeMax = 22f;
         label.alignment = TextAlignmentOptions.Center;
         label.color = Color.white;
         label.textWrappingMode = TextWrappingModes.Normal;
+        label.overflowMode = TextOverflowModes.Truncate;
+        label.lineSpacing = 4f;
         label.raycastTarget = false;
         if (sourceLabel != null && sourceLabel.font != null)
         {
@@ -138,6 +182,66 @@ public class Title : MonoBehaviour
             label.font = TMP_Settings.defaultFontAsset;
         }
         return label;
+    }
+
+    private static void ApplyStageButtonLayout(Button button, int index)
+    {
+        RectTransform rect = button.GetComponent<RectTransform>();
+        if (rect == null) return;
+
+        int column = index % 3;
+        int row = index / 3;
+        rect.anchoredPosition = new Vector2((column - 1) * 330f, row == 0 ? 255f : -75f);
+        rect.sizeDelta = new Vector2(300f, 300f);
+    }
+
+    private static void ApplyRecordPanelColor(Button button, int index)
+    {
+        Transform panelTransform = button.transform.Find("MagneticPuzzleRecordPanel");
+        if (panelTransform == null || !panelTransform.TryGetComponent(out Image panelImage)) return;
+
+        if (index > ClearCount)
+        {
+            panelImage.color = new Color(0.13f, 0.14f, 0.17f, 0.96f);
+            return;
+        }
+
+        string stageId = "1-" + (index + 1);
+        panelImage.color = GameProgressStore.HasClear(stageId)
+            ? new Color(0.035f, 0.12f, 0.15f, 0.96f)
+            : new Color(0.045f, 0.09f, 0.16f, 0.95f);
+    }
+
+    private void EnsureStageSelectHeader()
+    {
+        if (StageSelect == null || StageSelect.transform.Find("MagneticPuzzleStageSelectHeader") != null)
+        {
+            return;
+        }
+
+        TextMeshProUGUI sourceLabel = StageButtons != null && StageButtons.Length > 0 && StageButtons[0] != null
+            ? StageButtons[0].GetComponentInChildren<TextMeshProUGUI>(true)
+            : null;
+        GameObject headerObject = new GameObject("MagneticPuzzleStageSelectHeader", typeof(RectTransform));
+        headerObject.transform.SetParent(StageSelect.transform, false);
+        RectTransform headerRect = headerObject.GetComponent<RectTransform>();
+        headerRect.anchorMin = new Vector2(0.5f, 0.5f);
+        headerRect.anchorMax = new Vector2(0.5f, 0.5f);
+        headerRect.anchoredPosition = new Vector2(0f, 485f);
+        headerRect.sizeDelta = new Vector2(900f, 80f);
+        TextMeshProUGUI header = headerObject.AddComponent<TextMeshProUGUI>();
+        header.text = "ステージ選択";
+        header.fontSize = 44f;
+        header.alignment = TextAlignmentOptions.Center;
+        header.color = new Color(0.035f, 0.055f, 0.08f, 1f);
+        header.raycastTarget = false;
+        if (sourceLabel != null && sourceLabel.font != null) header.font = sourceLabel.font;
+    }
+
+    private static string BuildStars(int stars)
+    {
+        int safeStars = Mathf.Clamp(stars, 0, 3);
+        return new string('★', safeStars) + new string('☆', 3 - safeStars);
     }
 
     private bool IsStageInBuildSettings(int index)
