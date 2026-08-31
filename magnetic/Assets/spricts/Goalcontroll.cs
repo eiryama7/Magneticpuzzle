@@ -40,6 +40,7 @@ public class Goalcontroll : MonoBehaviour
 
     public static Goalcontroll Instance { get; private set; }
     public static bool HasClearedCurrentStage { get; private set; }
+    public bool HasRankingUI => rankingUI != null;
 
     private void Awake()
     {
@@ -192,7 +193,8 @@ public class Goalcontroll : MonoBehaviour
             SceneManager.GetActiveScene().name, stagenunber, stars, weight, magnetCount, clearTime, operations);
         Title.ClearCount = Mathf.Max(Title.ClearCount, stagenunber);
 
-        if (resultUI != null) resultUI.SetActive(true);
+        // 強化リザルトを使うステージでは旧リザルトを背面に表示しません。
+        if (resultUI != null) resultUI.SetActive(false);
         if (camerafilm != null) camerafilm.SetActive(true);
         if (countdownText != null) countdownText.text = null;
         PlayClip(clearSound);
@@ -368,11 +370,25 @@ public class Goalcontroll : MonoBehaviour
     {
         if (rankingUI != null) rankingUI.SetActive(true);
         if (resultUI != null) resultUI.SetActive(false);
+        MagneticPuzzleRuntimeUI.Instance?.HideResult();
+
+        // 旧ランキングボタンに設定されていた読込処理も、新しい入口から実行します。
+        if (rankingUI != null)
+        {
+            rankingUI.GetComponent<RankingSystem>()?.LoadMaxScore();
+        }
     }
 
     public void result()
     {
         if (rankingUI != null) rankingUI.SetActive(false);
+        if (enhancedStage && MagneticPuzzleRuntimeUI.Instance != null)
+        {
+            if (resultUI != null) resultUI.SetActive(false);
+            MagneticPuzzleRuntimeUI.Instance.ShowCachedResult();
+            return;
+        }
+
         if (resultUI != null) resultUI.SetActive(true);
     }
 }

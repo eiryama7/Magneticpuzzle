@@ -24,6 +24,7 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
     private Button deleteAllButton;
     private Button resultRetryButton;
     private Button resultTitleButton;
+    private Button resultRankingButton;
     private Button resultNextButton;
     private instantiatemagumeto placementController;
     private Goalcontroll goalController;
@@ -165,20 +166,27 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         resultRoot = CreatePanel("ResultModal", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
             new Color(0f, 0f, 0f, 0.78f), true);
         GameObject card = CreatePanel("ResultCard", resultRoot.transform, new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960f, 700f),
+            new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 760f),
             new Color(0.08f, 0.12f, 0.2f, 0.98f), true);
         resultTitleText = CreateText("ResultTitle", card.transform, "RESULT", 40, TextAnchor.UpperCenter,
-            Color.white, new Vector2(0f, -28f), new Vector2(880f, 65f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+            Color.white, new Vector2(0f, -24f), new Vector2(900f, 65f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
         resultStarsText = CreateText("ResultStars", card.transform, "☆☆☆", 58, TextAnchor.MiddleCenter,
-            new Color(1f, 0.82f, 0.18f, 1f), new Vector2(0f, -110f), new Vector2(880f, 100f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
-        resultDetailText = CreateText("ResultDetails", card.transform, "", 24, TextAnchor.UpperLeft,
-            Color.white, new Vector2(88f, -218f), new Vector2(784f, 270f), new Vector2(0f, 1f), new Vector2(0f, 1f));
-        resultRetryButton = CreateButton("ResultRetry", card.transform, "リトライ", new Vector2(60f, 28f),
-            new Vector2(230f, 64f), () => goalController?.restart(), Vector2.zero, Vector2.zero);
-        resultTitleButton = CreateButton("ResultTitleButton", card.transform, "タイトルへ", new Vector2(315f, 28f),
-            new Vector2(230f, 64f), () => goalController?.Gotitle(), Vector2.zero, Vector2.zero);
-        resultNextButton = CreateButton("ResultNext", card.transform, "次のステージ", new Vector2(570f, 28f),
-            new Vector2(300f, 64f), () => goalController?.nextstage(), Vector2.zero, Vector2.zero);
+            new Color(1f, 0.82f, 0.18f, 1f), new Vector2(0f, -96f), new Vector2(900f, 100f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+        resultDetailText = CreateText("ResultDetails", card.transform, "", 22, TextAnchor.UpperLeft,
+            Color.white, new Vector2(76f, -196f), new Vector2(848f, 390f), new Vector2(0f, 1f), new Vector2(0f, 1f));
+        // NEW RECORDの数が多い場合もボタン領域へはみ出さないよう、範囲内で自動縮小します。
+        resultDetailText.enableAutoSizing = true;
+        resultDetailText.fontSizeMin = 16f;
+        resultDetailText.fontSizeMax = 22f;
+        resultDetailText.overflowMode = TextOverflowModes.Truncate;
+        resultRetryButton = CreateButton("ResultRetry", card.transform, "リトライ", new Vector2(40f, 24f),
+            new Vector2(180f, 64f), () => goalController?.restart(), Vector2.zero, Vector2.zero);
+        resultTitleButton = CreateButton("ResultTitleButton", card.transform, "タイトルへ", new Vector2(235f, 24f),
+            new Vector2(180f, 64f), () => goalController?.Gotitle(), Vector2.zero, Vector2.zero);
+        resultRankingButton = CreateButton("ResultRanking", card.transform, "ランキング", new Vector2(430f, 24f),
+            new Vector2(180f, 64f), () => goalController?.ranking(), Vector2.zero, Vector2.zero);
+        resultNextButton = CreateButton("ResultNext", card.transform, "次のステージ", new Vector2(625f, 24f),
+            new Vector2(335f, 64f), () => goalController?.nextstage(), Vector2.zero, Vector2.zero);
         resultRoot.SetActive(false);
     }
 
@@ -243,6 +251,7 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         resultDetailText.text = BuildResultText(stars, weight, maxWeight, magnetCount, clearTime, operations, recordUpdate);
         resultRetryButton.interactable = false;
         resultTitleButton.interactable = false;
+        resultRankingButton.interactable = false;
         resultNextButton.interactable = false;
         resultRoot.SetActive(true);
         IsModalOpen = true;
@@ -262,6 +271,7 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
             "\n\nRキーまたはリトライで開始前の状態へ戻せます。";
         resultRetryButton.interactable = true;
         resultTitleButton.interactable = true;
+        resultRankingButton.interactable = false;
         resultNextButton.interactable = false;
         resultRoot.SetActive(true);
         IsModalOpen = true;
@@ -286,6 +296,10 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
     {
         if (resultRetryButton != null) resultRetryButton.interactable = interactable;
         if (resultTitleButton != null) resultTitleButton.interactable = interactable;
+        if (resultRankingButton != null)
+        {
+            resultRankingButton.interactable = interactable && goalController != null && goalController.HasRankingUI;
+        }
         if (resultNextButton != null) resultNextButton.interactable = interactable;
     }
 
@@ -296,6 +310,19 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
             resultRoot.SetActive(false);
         }
         IsModalOpen = modalRoot != null && modalRoot.activeSelf;
+    }
+
+    /// <summary>ランキング画面の戻るボタンから、保持している最新リザルトを再表示します。</summary>
+    public void ShowCachedResult()
+    {
+        if (!built || resultRoot == null)
+        {
+            return;
+        }
+
+        resultRoot.SetActive(true);
+        IsModalOpen = true;
+        SetResultButtonsInteractable(true);
     }
 
     private static string BuildResultText(int stars, float weight, float maxWeight, int magnetCount, float clearTime,
