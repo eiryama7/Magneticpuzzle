@@ -1923,9 +1923,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sensitiveMove: 200
+  sensitiveZoom: 1
+  movablePositionColor: {r: 0.15, g: 1, b: 0.25, a: 1}
+  invalidMovePositionColor: {r: 1, g: 0.1, b: 0.1, a: 1}
   stageMaxWeight: 15
   weightText: {fileID: 45423065}
-  sensitiveZoom: 1
   pauseMenu: {fileID: 1310464819}
 --- !u!114 &963194230
 MonoBehaviour:
@@ -1952,6 +1954,8 @@ MonoBehaviour:
   nomalmagumetoMaterial2: {fileID: 2100000, guid: 3f664e334adbd4128b32456e551954f7, type: 2}
   arundmagumetoMaterial2: {fileID: 2100000, guid: 02514cf59434249aa953514a1be84343, type: 2}
   Electrom1: {fileID: 2100000, guid: 584b0e628690c45fa93f720cdd134f9e, type: 2}
+  placeablePreviewColor: {r: 0.15, g: 1, b: 0.25, a: 0.5}
+  invalidPreviewColor: {r: 1, g: 0.1, b: 0.1, a: 0.5}
   canvas: {fileID: 1735836157}
   canvasTransform: {fileID: 1735836158}
   cursorTransform: {fileID: 303867962}
@@ -2625,6 +2629,9 @@ MonoBehaviour:
   stagenunber: 4
   stagenunberText: {fileID: 108414651}
   rankingUI: {fileID: 874043766}
+  starLightSound: {fileID: 0}
+  clearSound: {fileID: 0}
+  newRecordSound: {fileID: 0}
 --- !u!1001 &1162103781
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3305,6 +3312,22 @@ PrefabInstance:
     - target: {fileID: 5655818739807592978, guid: 822bbcd974b2d4f4d95aeb12bada1dc4, type: 3}
       propertyPath: m_Name
       value: cursol
+      objectReference: {fileID: 0}
+    - target: {fileID: 6505401457240216936, guid: 822bbcd974b2d4f4d95aeb12bada1dc4, type: 3}
+      propertyPath: m_fontSize
+      value: 35.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6505401457240216936, guid: 822bbcd974b2d4f4d95aeb12bada1dc4, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 31747d883ac394474a960ce47b65fe82, type: 2}
+    - target: {fileID: 6505401457240216936, guid: 822bbcd974b2d4f4d95aeb12bada1dc4, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 6466411965458339303, guid: 31747d883ac394474a960ce47b65fe82, type: 2}
+    - target: {fileID: 6505401457240216936, guid: 822bbcd974b2d4f4d95aeb12bada1dc4, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6505401457240216936, guid: 822bbcd974b2d4f4d95aeb12bada1dc4, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
