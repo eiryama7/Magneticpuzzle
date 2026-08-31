@@ -19,15 +19,38 @@ public class RankingSystem : MonoBehaviour
 
     private void Start()
     {
+        EnsureInitialized();
+        StartCoroutine(netscore());
+    }
+
+    private void EnsureInitialized()
+    {
+        if (rankingClient != null)
+        {
+            return;
+        }
+
         stageId = SceneManager.GetActiveScene().name;
         SupabaseConfig config = Resources.Load<SupabaseConfig>("SupabaseConfig");
         rankingClient = new SupabaseRankingClient(config);
-        StartCoroutine(netscore());
+    }
+
+    /// <summary>既存の通信処理を保ったまま、強化版ランキングUIを表示先として接続します。</summary>
+    public void AttachRuntimeView(TMP_InputField runtimeNameInput, TextMeshProUGUI runtimeRankingText,
+        Button runtimeSendButton, TextMeshProUGUI runtimeSendButtonText, TextMeshProUGUI runtimeScoreText)
+    {
+        EnsureInitialized();
+        nameInputField = runtimeNameInput;
+        maxScoreText = runtimeRankingText;
+        sendButton = runtimeSendButton;
+        sendButtonText = runtimeSendButtonText;
+        yourScoreText = runtimeScoreText;
     }
 
     // スコア送信
     public void SendScore()
     {
+        EnsureInitialized();
         if (rankingClient == null)
         {
             ShowError("ランキング機能を初期化できませんでした。");
@@ -66,6 +89,7 @@ public class RankingSystem : MonoBehaviour
     // 最高スコア取得
     public void LoadMaxScore()
     {
+        EnsureInitialized();
         StartCoroutine(netscore());
         if (yourScoreText != null)
         {
@@ -95,6 +119,7 @@ public class RankingSystem : MonoBehaviour
 
     public IEnumerator netscore()
     {
+        EnsureInitialized();
         if (rankingClient == null)
         {
             ShowError("ランキング機能を初期化できませんでした。");

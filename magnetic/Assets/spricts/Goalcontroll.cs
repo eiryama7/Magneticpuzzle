@@ -370,12 +370,20 @@ public class Goalcontroll : MonoBehaviour
     {
         if (rankingUI != null) rankingUI.SetActive(true);
         if (resultUI != null) resultUI.SetActive(false);
+
+        RankingSystem rankingSystem = rankingUI != null ? rankingUI.GetComponent<RankingSystem>() : null;
+        if (enhancedStage && MagneticPuzzleRuntimeUI.Instance != null &&
+            MagneticPuzzleRuntimeUI.Instance.ShowRanking(rankingSystem))
+        {
+            return;
+        }
+
         MagneticPuzzleRuntimeUI.Instance?.HideResult();
 
         // 旧ランキングボタンに設定されていた読込処理も、新しい入口から実行します。
-        if (rankingUI != null)
+        if (rankingSystem != null)
         {
-            rankingUI.GetComponent<RankingSystem>()?.LoadMaxScore();
+            rankingSystem.LoadMaxScore();
         }
     }
 

@@ -18,14 +18,22 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
     private TextMeshProUGUI resultTitleText;
     private TextMeshProUGUI resultStarsText;
     private TextMeshProUGUI resultDetailText;
+    private TextMeshProUGUI rankingStageText;
+    private TextMeshProUGUI rankingListText;
+    private TextMeshProUGUI rankingYourScoreText;
     private GameObject modalRoot;
     private GameObject resultRoot;
+    private GameObject rankingRoot;
     private Button undoButton;
     private Button deleteAllButton;
     private Button resultRetryButton;
     private Button resultTitleButton;
     private Button resultRankingButton;
     private Button resultNextButton;
+    private Button rankingSendButton;
+    private TextMeshProUGUI rankingSendButtonText;
+    private TMP_InputField rankingNameInput;
+    private RankingSystem currentRankingSystem;
     private instantiatemagumeto placementController;
     private Goalcontroll goalController;
     private PlayerControler playerController;
@@ -140,6 +148,7 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
 
         BuildHelpPanel(root);
         BuildResultPanel(root);
+        BuildRankingPanel(root);
         built = true;
     }
 
@@ -188,6 +197,62 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         resultNextButton = CreateButton("ResultNext", card.transform, "次のステージ", new Vector2(625f, 24f),
             new Vector2(335f, 64f), () => goalController?.nextstage(), Vector2.zero, Vector2.zero);
         resultRoot.SetActive(false);
+    }
+
+    private void BuildRankingPanel(RectTransform root)
+    {
+        rankingRoot = CreatePanel("RankingModal", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
+            new Color(0f, 0f, 0f, 0.78f), true);
+        GameObject card = CreatePanel("RankingCard", rankingRoot.transform, new Vector2(0.5f, 0.5f),
+            new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 760f),
+            new Color(0.08f, 0.12f, 0.2f, 0.98f), true);
+
+        CreateText("RankingTitle", card.transform, "RANKING", 40, TextAnchor.UpperCenter,
+            Color.white, new Vector2(0f, -24f), new Vector2(900f, 65f),
+            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+        rankingStageText = CreateText("RankingStage", card.transform, "", 22, TextAnchor.UpperCenter,
+            new Color(1f, 0.82f, 0.18f, 1f), new Vector2(0f, -84f), new Vector2(900f, 45f),
+            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+
+        GameObject listPanel = CreatePanel("RankingListPanel", card.transform, new Vector2(0f, 1f),
+            new Vector2(0f, 1f), new Vector2(54f, -142f), new Vector2(570f, 500f),
+            new Color(0.035f, 0.06f, 0.11f, 0.88f), false);
+        CreateText("RankingListHeader", listPanel.transform, "順位　プレイヤー　　　　　　　　重量", 20,
+            TextAnchor.UpperLeft, new Color(0.65f, 0.78f, 0.94f, 1f),
+            new Vector2(24f, -18f), new Vector2(522f, 42f));
+        rankingListText = CreateText("RankingList", listPanel.transform, "ランキングを読み込み中...", 23,
+            TextAnchor.UpperLeft, Color.white, new Vector2(24f, -68f), new Vector2(522f, 404f));
+        rankingListText.enableAutoSizing = true;
+        rankingListText.fontSizeMin = 16f;
+        rankingListText.fontSizeMax = 23f;
+        rankingListText.overflowMode = TextOverflowModes.Truncate;
+
+        GameObject entryPanel = CreatePanel("RankingEntryPanel", card.transform, new Vector2(0f, 1f),
+            new Vector2(0f, 1f), new Vector2(650f, -142f), new Vector2(296f, 500f),
+            new Color(0.035f, 0.06f, 0.11f, 0.88f), false);
+        CreateText("RankingEntryTitle", entryPanel.transform, "あなたの記録", 25, TextAnchor.UpperCenter,
+            Color.white, new Vector2(0f, -22f), new Vector2(296f, 45f),
+            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+        rankingYourScoreText = CreateText("RankingYourScore", entryPanel.transform, "", 20,
+            TextAnchor.UpperCenter, new Color(1f, 0.82f, 0.18f, 1f), new Vector2(0f, -80f),
+            new Vector2(264f, 70f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+        CreateText("RankingNameLabel", entryPanel.transform, "プレイヤー名", 18, TextAnchor.UpperLeft,
+            new Color(0.78f, 0.84f, 0.94f, 1f), new Vector2(18f, -168f), new Vector2(260f, 32f));
+        rankingNameInput = CreateInputField("RankingNameInput", entryPanel.transform, "名前を入力",
+            new Vector2(18f, -205f), new Vector2(260f, 58f));
+        rankingSendButton = CreateButton("RankingSend", entryPanel.transform, "ランキングへ送信",
+            new Vector2(18f, -282f), new Vector2(260f, 62f), () => currentRankingSystem?.SendScore());
+        rankingSendButtonText = rankingSendButton.GetComponentInChildren<TextMeshProUGUI>();
+        CreateButton("RankingRefresh", entryPanel.transform, "ランキングを更新",
+            new Vector2(18f, -362f), new Vector2(260f, 62f), () => currentRankingSystem?.LoadMaxScore());
+
+        CreateButton("RankingBack", card.transform, "リザルトへ戻る", new Vector2(40f, 24f),
+            new Vector2(300f, 64f), () => goalController?.result(), Vector2.zero, Vector2.zero);
+        CreateButton("RankingTitleButton", card.transform, "タイトルへ", new Vector2(360f, 24f),
+            new Vector2(250f, 64f), () => goalController?.Gotitle(), Vector2.zero, Vector2.zero);
+        CreateButton("RankingRetry", card.transform, "リトライ", new Vector2(630f, 24f),
+            new Vector2(330f, 64f), () => goalController?.restart(), Vector2.zero, Vector2.zero);
+        rankingRoot.SetActive(false);
     }
 
     public void SetPreviewMessage(string message)
@@ -309,7 +374,32 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         {
             resultRoot.SetActive(false);
         }
+        if (rankingRoot != null)
+        {
+            rankingRoot.SetActive(false);
+        }
         IsModalOpen = modalRoot != null && modalRoot.activeSelf;
+    }
+
+    /// <summary>既存のランキング通信処理を使い、リザルトと統一したカードUIを表示します。</summary>
+    public bool ShowRanking(RankingSystem rankingSystem)
+    {
+        if (!built || rankingRoot == null || rankingSystem == null)
+        {
+            return false;
+        }
+
+        currentRankingSystem = rankingSystem;
+        if (resultRoot != null) resultRoot.SetActive(false);
+        rankingStageText.text = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name + "  重量ランキング";
+        rankingRoot.SetActive(true);
+        IsModalOpen = true;
+
+        // 通信・入力検証は既存RankingSystemへ任せ、表示先だけ新しいUIへ差し替えます。
+        currentRankingSystem.AttachRuntimeView(rankingNameInput, rankingListText, rankingSendButton,
+            rankingSendButtonText, rankingYourScoreText);
+        currentRankingSystem.LoadMaxScore();
+        return true;
     }
 
     /// <summary>ランキング画面の戻るボタンから、保持している最新リザルトを再表示します。</summary>
@@ -320,6 +410,7 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
             return;
         }
 
+        if (rankingRoot != null) rankingRoot.SetActive(false);
         resultRoot.SetActive(true);
         IsModalOpen = true;
         SetResultButtonsInteractable(true);
@@ -472,5 +563,31 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         CreateText(name + "Label", rect, label, 22f, TextAnchor.MiddleCenter, Color.white,
             Vector2.zero, Vector2.zero, Vector2.zero, Vector2.one);
         return button;
+    }
+
+    private TMP_InputField CreateInputField(string name, Transform parent, string placeholderText,
+        Vector2 position, Vector2 size)
+    {
+        RectTransform rect = CreateRect(name, parent, new Vector2(0f, 1f), new Vector2(0f, 1f), position, size);
+        Image background = rect.gameObject.AddComponent<Image>();
+        background.color = new Color(0.92f, 0.95f, 1f, 1f);
+
+        TMP_InputField input = rect.gameObject.AddComponent<TMP_InputField>();
+        input.targetGraphic = background;
+        input.characterLimit = SupabaseRankingClient.MaxDisplayNameLength;
+        input.lineType = TMP_InputField.LineType.SingleLine;
+
+        RectTransform textArea = CreateRect("TextArea", rect, Vector2.zero, Vector2.one,
+            Vector2.zero, new Vector2(-28f, -12f));
+        TextMeshProUGUI placeholder = CreateText("Placeholder", textArea, placeholderText, 20,
+            TextAnchor.MiddleLeft, new Color(0.35f, 0.4f, 0.5f, 0.7f), Vector2.zero, Vector2.zero,
+            Vector2.zero, Vector2.one);
+        TextMeshProUGUI valueText = CreateText("Text", textArea, "", 20, TextAnchor.MiddleLeft,
+            new Color(0.08f, 0.12f, 0.2f, 1f), Vector2.zero, Vector2.zero, Vector2.zero, Vector2.one);
+        valueText.textWrappingMode = TextWrappingModes.NoWrap;
+        input.textViewport = textArea;
+        input.placeholder = placeholder;
+        input.textComponent = valueText;
+        return input;
     }
 }
