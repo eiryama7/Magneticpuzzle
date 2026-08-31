@@ -114,26 +114,34 @@ public class maguneto2 : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
+        RemoveDestroyedOverlaps();
         overlappingColliders.Remove(other);
-        overlappingColliders.RemoveWhere(collider => collider == null);
         overlapping = overlappingColliders.Count > 0;
     }
 
     private void RegisterOverlap(Collider other)
     {
-        if (other == null)
+        RemoveDestroyedOverlaps();
+        if (other == null || other.transform.IsChildOf(transform))
         {
             return;
         }
 
-        // 自分自身の子Colliderは重なりとして数えません。
-        if (other.transform.IsChildOf(transform))
+        // 盤面Colliderとの接触を重なり扱いせず、磁石とNotouchだけを対象にします。
+        GameObject root = other.transform.root.gameObject;
+        if (!root.CompareTag("Maguneto") && !root.CompareTag("Notouch") && !other.CompareTag("Notouch"))
         {
             return;
         }
 
-        overlappingColliders.RemoveWhere(collider => collider == null);
         overlappingColliders.Add(other);
         overlapping = true;
+    }
+
+    /// <summary>破棄済みColliderが残って永久に重なり判定になる問題を防ぎます。</summary>
+    private void RemoveDestroyedOverlaps()
+    {
+        overlappingColliders.RemoveWhere(collider => collider == null);
+        overlapping = overlappingColliders.Count > 0;
     }
 }

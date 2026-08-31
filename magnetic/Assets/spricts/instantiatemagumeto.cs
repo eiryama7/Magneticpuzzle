@@ -1,20 +1,35 @@
-using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+/// <summary>プレビューの判定結果をboolより明確に扱うための列挙型です。</summary>
+public enum MagnetPlacementStatus
+{
+    Placeable,
+    NoMagnetSelected,
+    NoSurface,
+    ForbiddenSurface,
+    Overlapping,
+    WeightExceeded
+}
+
+/// <summary>プレビューと確定配置で共有する判定結果です。</summary>
+public struct MagnetPlacementEvaluation
+{
+    public MagnetPlacementStatus status;
+    public Vector3 position;
+    public Quaternion rotation;
+    public Vector3 scale;
+    public float weight;
+
+    public bool CanPlace => status == MagnetPlacementStatus.Placeable;
+}
 
 // Unityシーンとの互換性を守るため、既存のクラス名「instantiatemagumeto」は変更していません。
 public class instantiatemagumeto : MonoBehaviour
 {
-    public enum PlacementState
-    {
-        Valid,
-        NoSurface,
-        ForbiddenArea,
-        Overlapping,
-        WeightExceeded
-    }
-
     private const float DefaultDrag = 1f;
     private const float DefaultMass = 1.5f;
     private const float DefaultAngularDrag = 0.5f;
@@ -22,15 +37,17 @@ public class instantiatemagumeto : MonoBehaviour
 
     private Vector3 firstPoint;
     private Vector3 secondPoint;
-    private bool firstPointSet = false;
+    private bool firstPointSet;
+    private bool cantinuousinstantiate;
+    private GameObject setingGameObject;
+    private MagnetPlacementEvaluation lastEvaluation;
+    private readonly List<GameObject> userMagnets = new List<GameObject>();
+    private MaterialPropertyBlock previewPropertyBlock;
 
     [Header("マグネットプレハブ")]
     public GameObject nomalmagumeto;
     public GameObject arundmagumeto;
     public GameObject Electromagnet;
-
-    bool cantinuousinstantiate = false;
-    private GameObject setingGameObject;
 
     [Header("透明マテリアル")]
     [SerializeField] private Material Claernomal;
@@ -46,28 +63,40 @@ public class instantiatemagumeto : MonoBehaviour
     [SerializeField] private Material arundmagumetoMaterial2;
     [SerializeField] private Material Electrom1;
 
-    [Header("UI")]
-    [SerializeField] Canvas canvas;
-    [SerializeField] RectTransform canvasTransform;
-    [SerializeField] RectTransform cursorTransform;
-    [SerializeField] GameObject cursorPrefab;
-    [SerializeField] TextMeshProUGUI kariweightText;
-    public GameButtonManeger GameButtonManeger;
-
-    [Header("配置プレビュー表示")]
-    [SerializeField] private Color validPreviewColor = new Color(0.1f, 1f, 0.2f, 0.5f);
+    [Header("プレビュー色")]
+    [SerializeField] private Color placeablePreviewColor = new Color(0.15f, 1f, 0.25f, 0.5f);
     [SerializeField] private Color invalidPreviewColor = new Color(1f, 0.1f, 0.1f, 0.5f);
 
-    // MonoBehaviourのフィールド初期化中にUnity参照を含む生成処理を行わないようnullで開始します。
+    [Header("UI")]
+    [SerializeField] private Canvas canvas;
+    [SerializeField] private RectTransform canvasTransform;
+    [SerializeField] private RectTransform cursorTransform;
+    [SerializeField] private GameObject cursorPrefab;
+    [SerializeField] private TextMeshProUGUI kariweightText;
+    public GameButtonManeger GameButtonManeger;
+
+    // Unity APIを使うMagunets生成はフィールド初期化時に行わず、Awakeで初期化します。
+    // MonoBehaviourのコンストラクター相当のタイミングでMaterial等を触る例外を防ぎます。
     public static Magunets magunets;
+    public int UserMagnetCount
+    {
+        get
+        {
+            RemoveDestroyedMagnets();
+            return userMagnets.Count;
+        }
+    }
+    public bool CanUndo => PlayerControler.CurrentState == PlayerControler.GameState.Building && UserMagnetCount > 0;
+    public MagnetPlacementEvaluation LastEvaluation => lastEvaluation;
 
     private void Awake()
     {
-        // Domain Reloadを無効にしたEditor設定でも、前のシーンの選択を持ち越しません。
-        magunets = null;
+        magunets = CreateEmptyMagnet();
+        // MaterialPropertyBlockはUnityネイティブオブジェクトなので、フィールド初期化では生成しません。
+        previewPropertyBlock = new MaterialPropertyBlock();
     }
 
-    void Start()
+    private void Start()
     {
         if (cursorPrefab != null)
         {
@@ -75,14 +104,14 @@ public class instantiatemagumeto : MonoBehaviour
         }
     }
 
-    void Update()
+    private void Update()
     {
-        if (UIInputFocusGuard.IsTextInputFocused)
+        if (UIInputFocusGuard.IsTextInputFocused || MagneticPuzzleRuntimeUI.IsModalOpen)
         {
             return;
         }
 
-        // 物理演算が始まった場合は、配置途中の半透明磁石を残しません。
+        // 物理演算中は配置途中の半透明磁石を残さず、入力も受け付けません。
         if (PlayerControler.Playing)
         {
             if (setingGameObject != null)
@@ -94,7 +123,7 @@ public class instantiatemagumeto : MonoBehaviour
 
         UpdateCursorPosition();
 
-        // 右クリックはカメラ移動に使うため、配置キャンセルはEscだけにします。
+        // 右クリックは既存仕様どおりカメラ移動に使い、配置キャンセルはEscに限定します。
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             CancelSelection();
@@ -103,8 +132,6 @@ public class instantiatemagumeto : MonoBehaviour
 
         cantinuousinstantiate = Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.LeftControl);
 
-        // 従来どおり3D側のNotouchタグで配置可否を判断します。
-        // 全画面の透明UIがあるステージでも、配置クリックを遮らないようにします。
         if (Input.GetMouseButtonDown(0) && !UIInteractionGuard.IsPointerOverInteractiveUI())
         {
             HandlePlacementClick();
@@ -122,128 +149,197 @@ public class instantiatemagumeto : MonoBehaviour
 
         Camera canvasCamera = canvas != null ? canvas.worldCamera : null;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            canvasTransform,
-            Input.mousePosition,
-            canvasCamera,
-            out Vector2 mousePosition);
-        cursorTransform.anchoredPosition = new Vector2(mousePosition.x, mousePosition.y - 95);
+            canvasTransform, Input.mousePosition, canvasCamera, out Vector2 mousePosition);
+        cursorTransform.anchoredPosition = new Vector2(mousePosition.x, mousePosition.y - 95f);
     }
 
     private void HandlePlacementClick()
     {
-        if (!HasSelectedMagnet())
-        {
-            return;
-        }
-
-        if (!TryGetBoardHit(out RaycastHit hit))
-        {
-            return;
-        }
-
-        if (hit.transform.CompareTag("Notouch"))
+        if (!HasSelectedMagnet() || !TryGetSurfaceHit(out RaycastHit hit))
         {
             return;
         }
 
         if (!firstPointSet)
         {
+            if (hit.transform.CompareTag("Notouch"))
+            {
+                ShowEvaluation(new MagnetPlacementEvaluation { status = MagnetPlacementStatus.ForbiddenSurface });
+                return;
+            }
+
             firstPoint = hit.point;
             firstPointSet = true;
             settingobj();
             return;
         }
 
-        PlacementState placementState = EvaluatePlacement(hit);
-        UpdatePreviewAppearance(placementState);
-        if (placementState != PlacementState.Valid)
-        {
-            // 無効な場所をクリックしても選択を解除せず、置ける場所へ修正できるようにします。
-            return;
-        }
-
         secondPoint = hit.point;
-        if (!CreateRectangle())
+        MagnetPlacementEvaluation evaluation = EvaluatePlacement(hit);
+        ShowEvaluation(evaluation);
+        if (!evaluation.CanPlace)
         {
+            // 赤いプレビューと理由を残し、別の2点目を選び直せるようにします。
             return;
         }
 
-        // Ctrl/Command中は磁石の種類だけ保持し、続けて次の1点目を指定できます。
+        CreateRectangle(evaluation);
         FinishCurrentPreview(cantinuousinstantiate);
     }
 
     private void UpdatePlacementPreview()
+    {
+        if (!firstPointSet || setingGameObject == null)
+        {
+            return;
+        }
+
+        if (!TryGetSurfaceHit(out RaycastHit hit))
+        {
+            ShowEvaluation(new MagnetPlacementEvaluation { status = MagnetPlacementStatus.NoSurface });
+            return;
+        }
+
+        MagnetPlacementEvaluation evaluation = EvaluatePlacement(hit);
+        ShowEvaluation(evaluation);
+    }
+
+    private MagnetPlacementEvaluation EvaluatePlacement(RaycastHit hit)
+    {
+        MagnetPlacementEvaluation evaluation = new MagnetPlacementEvaluation
+        {
+            status = MagnetPlacementStatus.Placeable,
+            position = (firstPoint + hit.point) / 2f,
+            rotation = Quaternion.Euler(0f, 0f,
+                Mathf.Atan2(hit.point.y - firstPoint.y, hit.point.x - firstPoint.x) * Mathf.Rad2Deg),
+            scale = new Vector3(Vector3.Distance(firstPoint, hit.point),
+                magunets.MagunetPrefab.transform.localScale.y,
+                magunets.MagunetPrefab.transform.localScale.z)
+        };
+        evaluation.position.z = 0.85f;
+        evaluation.weight = MagnetWeightCalculator.Calculate(evaluation.scale, magunets.power);
+
+        if (hit.transform.CompareTag("Notouch"))
+        {
+            evaluation.status = MagnetPlacementStatus.ForbiddenSurface;
+            return evaluation;
+        }
+
+        if (PlayerControler.weights + evaluation.weight > PlayerControler.MaxWeight * PlacementLimitRate)
+        {
+            evaluation.status = MagnetPlacementStatus.WeightExceeded;
+            return evaluation;
+        }
+
+        ApplyPreviewTransform(evaluation);
+        if (PreviewOverlapsMagnetOrForbiddenArea())
+        {
+            evaluation.status = MagnetPlacementStatus.Overlapping;
+        }
+
+        return evaluation;
+    }
+
+    private void ShowEvaluation(MagnetPlacementEvaluation evaluation)
+    {
+        lastEvaluation = evaluation;
+        if (setingGameObject != null && evaluation.status != MagnetPlacementStatus.NoSurface)
+        {
+            ApplyPreviewTransform(evaluation);
+            ApplyPreviewColor(evaluation.CanPlace ? placeablePreviewColor : invalidPreviewColor);
+            if (cursorPrefab != null)
+            {
+                cursorPrefab.SetActive(true);
+            }
+        }
+
+        string message = GetPlacementReason(evaluation.status);
+        if (kariweightText != null)
+        {
+            kariweightText.text = evaluation.CanPlace
+                ? evaluation.weight.ToString("F2") + "kg"
+                : message;
+        }
+        MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage(message);
+    }
+
+    private void ApplyPreviewTransform(MagnetPlacementEvaluation evaluation)
     {
         if (setingGameObject == null)
         {
             return;
         }
 
-        if (!TryGetBoardHit(out RaycastHit hit))
+        setingGameObject.transform.position = evaluation.position;
+        setingGameObject.transform.rotation = evaluation.rotation;
+        setingGameObject.transform.localScale = evaluation.scale;
+    }
+
+    private void ApplyPreviewColor(Color color)
+    {
+        if (setingGameObject == null)
         {
-            UpdatePreviewAppearance(PlacementState.NoSurface);
             return;
         }
 
-        Vector3 center = (firstPoint + hit.point) / 2f;
-        center = new Vector3(center.x, center.y, 0.85f);
-        float distance = Vector3.Distance(firstPoint, hit.point);
-        float angle = Mathf.Atan2(hit.point.y - firstPoint.y, hit.point.x - firstPoint.x) * Mathf.Rad2Deg;
-        Vector3 previewScale = new Vector3(
-            distance,
-            setingGameObject.transform.localScale.y,
-            setingGameObject.transform.localScale.z);
-
-        setingGameObject.transform.position = center;
-        setingGameObject.transform.rotation = Quaternion.Euler(0, 0, angle);
-        setingGameObject.transform.localScale = previewScale;
-
-        // Transform変更直後のTrigger状態を配置判定へ反映します。
-        Physics.SyncTransforms();
-        PlacementState placementState = EvaluatePlacement(hit);
-        UpdatePreviewAppearance(placementState);
-
-        if (cursorPrefab != null)
+        Renderer[] renderers = setingGameObject.GetComponentsInChildren<Renderer>(true);
+        for (int index = 0; index < renderers.Length; index++)
         {
-            cursorPrefab.SetActive(true);
-        }
-        if (kariweightText != null && placementState == PlacementState.Valid)
-        {
-            float previewWeight = MagnetWeightCalculator.Calculate(previewScale, magunets.power);
-            kariweightText.text = previewWeight.ToString("F2") + "kg";
+            Renderer renderer = renderers[index];
+            renderer.GetPropertyBlock(previewPropertyBlock);
+            // Standard/URP系の両方へ設定し、共有Materialそのものは変更しません。
+            previewPropertyBlock.SetColor("_Color", color);
+            previewPropertyBlock.SetColor("_BaseColor", color);
+            renderer.SetPropertyBlock(previewPropertyBlock);
         }
     }
 
-    private bool CreateRectangle()
+    private bool PreviewOverlapsMagnetOrForbiddenArea()
     {
-        if (!HasSelectedMagnet())
+        if (setingGameObject == null)
+        {
+            return true;
+        }
+
+        BoxCollider box = setingGameObject.GetComponent<BoxCollider>();
+        if (box == null)
         {
             return false;
         }
 
-        if (GameButtonManeger != null)
+        Vector3 lossyScale = setingGameObject.transform.lossyScale;
+        Vector3 halfExtents = Vector3.Scale(box.size * 0.5f, Abs(lossyScale));
+        Vector3 center = setingGameObject.transform.TransformPoint(box.center);
+        Collider[] overlaps = Physics.OverlapBox(center, halfExtents,
+            setingGameObject.transform.rotation, ~0, QueryTriggerInteraction.Collide);
+        for (int index = 0; index < overlaps.Length; index++)
         {
-            GameButtonManeger.CanselButtons();
+            Collider other = overlaps[index];
+            if (other == null || other.transform.root.gameObject == setingGameObject)
+            {
+                continue;
+            }
+
+            GameObject root = other.transform.root.gameObject;
+            if (root.CompareTag("Maguneto") || root.CompareTag("Notouch") || other.CompareTag("Notouch"))
+            {
+                return true;
+            }
         }
 
-        Vector3 center = (firstPoint + secondPoint) / 2f;
-        center = new Vector3(center.x, center.y, 0.85f);
-        float distance = Vector3.Distance(firstPoint, secondPoint);
-        float angle = Mathf.Atan2(secondPoint.y - firstPoint.y, secondPoint.x - firstPoint.x) * Mathf.Rad2Deg;
-        Vector3 newScale = new Vector3(
-            distance,
-            magunets.MagunetPrefab.transform.localScale.y,
-            magunets.MagunetPrefab.transform.localScale.z);
+        return false;
+    }
 
-        // 仕様どおり最大重量の1.5倍までは配置・クリア可能です。最大重量以上は星0になります。
-        float newMagnetWeight = MagnetWeightCalculator.Calculate(newScale, magunets.power);
-        if (PlayerControler.weights + newMagnetWeight > PlayerControler.MaxWeight * PlacementLimitRate)
+    private GameObject CreateRectangle(MagnetPlacementEvaluation evaluation)
+    {
+        if (!HasSelectedMagnet() || !evaluation.CanPlace)
         {
-            return false;
+            return null;
         }
 
-        GameObject rectangle = Instantiate(magunets.MagunetPrefab, center, Quaternion.Euler(0, 0, angle));
-        rectangle.transform.localScale = newScale;
+        GameButtonManeger?.CanselButtons();
+        GameObject rectangle = Instantiate(magunets.MagunetPrefab, evaluation.position, evaluation.rotation);
+        rectangle.transform.localScale = evaluation.scale;
 
         maguneto2 magnetController = rectangle.GetComponent<maguneto2>();
         Rigidbody rb = rectangle.GetComponent<Rigidbody>();
@@ -261,113 +357,23 @@ public class instantiatemagumeto : MonoBehaviour
         }
         if (rectangleRenderer != null && magunets.magunetMaterial != null)
         {
+            // Renderer.materialはこのインスタンスだけを変更し、共有マテリアルを汚染しません。
             rectangleRenderer.material = magunets.magunetMaterial;
         }
-
         if (magunets.arondPower != 0f && rectangle.TryGetComponent(out barmagnet barMagnet))
         {
             barMagnet.power = magunets.arondPower;
         }
 
-        return true;
+        userMagnets.Add(rectangle);
+        MagneticPuzzleSession.Active?.RegisterOperation();
+        return rectangle;
     }
 
-    private bool TryGetBoardHit(out RaycastHit boardHit)
+    // 旧コードからの呼び出しを壊さないため、引数なしの入口も残します。
+    private void CreateRectangle()
     {
-        boardHit = default;
-        Camera activeCamera = Camera.main;
-        if (activeCamera == null)
-        {
-            return false;
-        }
-
-        // 半透明プレビュー自身がRaycastを奪わないよう、奥にある最初の面を採用します。
-        RaycastHit[] hits = Physics.RaycastAll(activeCamera.ScreenPointToRay(Input.mousePosition));
-        Array.Sort(hits, (left, right) => left.distance.CompareTo(right.distance));
-        foreach (RaycastHit hit in hits)
-        {
-            if (hit.collider == null)
-            {
-                continue;
-            }
-
-            if (setingGameObject != null && hit.collider.transform.IsChildOf(setingGameObject.transform))
-            {
-                continue;
-            }
-
-            boardHit = hit;
-            return true;
-        }
-
-        return false;
-    }
-
-    private PlacementState EvaluatePlacement(RaycastHit hit)
-    {
-        if (hit.collider == null)
-        {
-            return PlacementState.NoSurface;
-        }
-        if (hit.transform.CompareTag("Notouch"))
-        {
-            return PlacementState.ForbiddenArea;
-        }
-
-        maguneto2 previewMagnet = setingGameObject != null
-            ? setingGameObject.GetComponent<maguneto2>()
-            : null;
-        if (previewMagnet == null || previewMagnet.overlapping)
-        {
-            return PlacementState.Overlapping;
-        }
-
-        float previewWeight = MagnetWeightCalculator.Calculate(setingGameObject.transform.localScale, magunets.power);
-        if (PlayerControler.weights + previewWeight > PlayerControler.MaxWeight * PlacementLimitRate)
-        {
-            return PlacementState.WeightExceeded;
-        }
-
-        return PlacementState.Valid;
-    }
-
-    private void UpdatePreviewAppearance(PlacementState state)
-    {
-        if (setingGameObject == null)
-        {
-            return;
-        }
-
-        Color previewColor = state == PlacementState.Valid ? validPreviewColor : invalidPreviewColor;
-        foreach (Renderer previewRenderer in setingGameObject.GetComponentsInChildren<Renderer>())
-        {
-            MaterialPropertyBlock properties = new MaterialPropertyBlock();
-            previewRenderer.GetPropertyBlock(properties);
-            properties.SetColor("_BaseColor", previewColor);
-            properties.SetColor("_Color", previewColor);
-            previewRenderer.SetPropertyBlock(properties);
-        }
-
-        if (kariweightText != null && state != PlacementState.Valid)
-        {
-            kariweightText.text = GetPlacementMessage(state);
-        }
-    }
-
-    private static string GetPlacementMessage(PlacementState state)
-    {
-        switch (state)
-        {
-            case PlacementState.Overlapping:
-                return "ほかの磁石と重なっています";
-            case PlacementState.WeightExceeded:
-                return "重量上限を超えています";
-            case PlacementState.ForbiddenArea:
-            case PlacementState.NoSurface:
-                return "ここには配置できません";
-            default:
-                return string.Empty;
-        }
+        CreateRectangle(lastEvaluation);
     }
 
     public void Onnomal()
@@ -406,18 +412,10 @@ public class instantiatemagumeto : MonoBehaviour
 
         switch (selectedButton.name)
         {
-            case "nomal1":
-                Onnomal();
-                break;
-            case "nomal2":
-                doublepowernomal();
-                break;
-            case "around":
-                Onarund();
-                break;
-            case "around2":
-                doublepowerarund();
-                break;
+            case "nomal1": Onnomal(); break;
+            case "nomal2": doublepowernomal(); break;
+            case "around": Onarund(); break;
+            case "around2": doublepowerarund(); break;
             case "electronic1":
                 SetSelectedMagnet(new Magunets(55.45f, 7.5f, DefaultDrag, DefaultMass, DefaultAngularDrag,
                     Electrom1, Electromagnet, Cleare_Electrom1));
@@ -444,45 +442,132 @@ public class instantiatemagumeto : MonoBehaviour
             settingBox.isTrigger = true;
             settingBox.enabled = true;
         }
+        if (setingGameObject.TryGetComponent(out Rigidbody previewBody))
+        {
+            previewBody.isKinematic = true;
+            previewBody.useGravity = false;
+        }
         if (setingGameObject.TryGetComponent(out MeshRenderer meshRenderer) && magunets.ClearMaterial != null)
         {
+            // 透明プレビュー用のMaterial参照は生成物だけへ設定します。
             meshRenderer.material = magunets.ClearMaterial;
+        }
+    }
+
+    public void UndoLastMagnet()
+    {
+        RemoveDestroyedMagnets();
+        if (!CanUndo)
+        {
+            return;
+        }
+
+        int lastIndex = userMagnets.Count - 1;
+        GameObject magnetObject = userMagnets[lastIndex];
+        userMagnets.RemoveAt(lastIndex);
+        SubtractMagnetWeight(magnetObject);
+        if (magnetObject != null)
+        {
+            Destroy(magnetObject);
+        }
+        MagneticPuzzleSession.Active?.RegisterOperation();
+    }
+
+    // ボタンイベントへ設定しやすい短い別名です。
+    public void Undo()
+    {
+        UndoLastMagnet();
+    }
+
+    public void DeleteAllUserMagnets()
+    {
+        RemoveDestroyedMagnets();
+        if (PlayerControler.CurrentState != PlayerControler.GameState.Building)
+        {
+            return;
+        }
+
+        bool deletedAny = userMagnets.Count > 0;
+        for (int index = userMagnets.Count - 1; index >= 0; index--)
+        {
+            GameObject magnetObject = userMagnets[index];
+            SubtractMagnetWeight(magnetObject);
+            if (magnetObject != null)
+            {
+                Destroy(magnetObject);
+            }
+        }
+        userMagnets.Clear();
+        CancelPreviewOnly();
+        if (deletedAny)
+        {
+            MagneticPuzzleSession.Active?.RegisterOperation();
+        }
+    }
+
+    public void DeleteAll()
+    {
+        DeleteAllUserMagnets();
+    }
+
+    public bool IsUserMagnet(GameObject magnetObject)
+    {
+        RemoveDestroyedMagnets();
+        return magnetObject != null && userMagnets.Contains(magnetObject);
+    }
+
+    public void UnregisterUserMagnet(GameObject magnetObject)
+    {
+        if (magnetObject != null)
+        {
+            userMagnets.Remove(magnetObject);
+        }
+    }
+
+    private void SubtractMagnetWeight(GameObject magnetObject)
+    {
+        if (magnetObject == null)
+        {
+            return;
+        }
+
+        maguneto2 magnet = magnetObject.GetComponent<maguneto2>();
+        if (magnet != null)
+        {
+            PlayerControler.weights = Mathf.Max(0f,
+                PlayerControler.weights - MagnetWeightCalculator.Calculate(magnetObject.transform.localScale, magnet.power));
         }
     }
 
     private void FinishCurrentPreview(bool keepMagnetSelection)
     {
+        CancelPreviewOnly();
+        if (!keepMagnetSelection)
+        {
+            magunets = CreateEmptyMagnet();
+            GameButtonManeger?.CanselButtons();
+        }
+    }
+
+    private void CancelPreviewOnly()
+    {
         if (setingGameObject != null)
         {
             Destroy(setingGameObject);
         }
-
         setingGameObject = null;
         firstPoint = Vector3.zero;
         secondPoint = Vector3.zero;
         firstPointSet = false;
-
+        lastEvaluation = new MagnetPlacementEvaluation { status = MagnetPlacementStatus.NoMagnetSelected };
         if (cursorPrefab != null)
         {
             cursorPrefab.SetActive(false);
         }
-
-        if (!keepMagnetSelection)
-        {
-            magunets = null;
-            if (GameButtonManeger != null)
-            {
-                GameButtonManeger.CanselButtons();
-            }
-        }
+        MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage(string.Empty);
     }
 
-    private bool HasSelectedMagnet()
-    {
-        return magunets != null && magunets.MagunetPrefab != null && magunets.power > 0f;
-    }
-
-    // 既存のButtonイベント名はシーン参照を壊さないため残します。
+    // 既存のButtonイベント名は維持しつつ、プレビューと選択を安全に解除します。
     public void serectcansel()
     {
         CancelSelection();
@@ -491,5 +576,62 @@ public class instantiatemagumeto : MonoBehaviour
     public void CancelSelection()
     {
         FinishCurrentPreview(false);
+    }
+
+    private bool HasSelectedMagnet()
+    {
+        return magunets != null && magunets.MagunetPrefab != null && magunets.power > 0f;
+    }
+
+    private bool TryGetSurfaceHit(out RaycastHit surfaceHit)
+    {
+        surfaceHit = default;
+        Camera activeCamera = Camera.main;
+        if (activeCamera == null)
+        {
+            return false;
+        }
+
+        RaycastHit[] hits = Physics.RaycastAll(activeCamera.ScreenPointToRay(Input.mousePosition), 1000f);
+        System.Array.Sort(hits, (left, right) => left.distance.CompareTo(right.distance));
+        for (int index = 0; index < hits.Length; index++)
+        {
+            if (setingGameObject != null && hits[index].collider.transform.root.gameObject == setingGameObject)
+            {
+                continue;
+            }
+
+            surfaceHit = hits[index];
+            return true;
+        }
+        return false;
+    }
+
+    private static Vector3 Abs(Vector3 value)
+    {
+        return new Vector3(Mathf.Abs(value.x), Mathf.Abs(value.y), Mathf.Abs(value.z));
+    }
+
+    private static string GetPlacementReason(MagnetPlacementStatus status)
+    {
+        switch (status)
+        {
+            case MagnetPlacementStatus.Overlapping: return "ほかの磁石と重なっています";
+            case MagnetPlacementStatus.WeightExceeded: return "重量上限を超えています";
+            case MagnetPlacementStatus.NoSurface:
+            case MagnetPlacementStatus.ForbiddenSurface: return "ここには配置できません";
+            case MagnetPlacementStatus.Placeable: return "配置できます";
+            default: return string.Empty;
+        }
+    }
+
+    private void RemoveDestroyedMagnets()
+    {
+        userMagnets.RemoveAll(magnetObject => magnetObject == null);
+    }
+
+    private static Magunets CreateEmptyMagnet()
+    {
+        return new Magunets(0f, 0f, 0f, 0f, 0f, null, null, null);
     }
 }

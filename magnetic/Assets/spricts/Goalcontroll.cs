@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -7,37 +8,60 @@ using UnityEngine.SceneManagement;
 public class Goalcontroll : MonoBehaviour
 {
     public List<GameObject> goalList = new List<GameObject>();
-    [SerializeField] TextMeshProUGUI goalCountText;
+    [SerializeField] private TextMeshProUGUI goalCountText;
     private int goalCount;
     private int MaxBalls;
-
     [SerializeField] private GameObject balls;
 
     private const float GoalHoldSeconds = 3f;
     private float countdown = GoalHoldSeconds;
-    [SerializeField] TextMeshProUGUI countdownText;
+    [SerializeField] private TextMeshProUGUI countdownText;
 
     [SerializeField] private GameObject resultUI;
     [SerializeField] private GameObject camerafilm;
     [SerializeField] public Sprite hosiImage;
     [SerializeField] public Sprite hoshiImageiitro;
     [SerializeField] private GameObject[] hosiImages;
+    [SerializeField] private int stagenunber;
+    [SerializeField] private TextMeshProUGUI stagenunberText;
+    [SerializeField] private GameObject rankingUI;
 
-    [SerializeField] int stagenunber;
-    [SerializeField] TextMeshProUGUI stagenunberText;
-    [SerializeField] GameObject rankingUI;
-    bool isgoal = false;
+    [Header("クリア演出音（任意）")]
+    [SerializeField] private AudioClip starLightSound;
+    [SerializeField] private AudioClip clearSound;
+    [SerializeField] private AudioClip newRecordSound;
+    private AudioSource audioSource;
+    private AudioClip generatedStarSound;
+    private AudioClip generatedClearSound;
+    private AudioClip generatedRecordSound;
+    private bool isgoal;
+    private bool isfailed;
+    private bool enhancedStage;
 
+    public static Goalcontroll Instance { get; private set; }
     public static bool HasClearedCurrentStage { get; private set; }
 
     private void Awake()
     {
+        Instance = this;
         HasClearedCurrentStage = false;
+        enhancedStage = MagneticPuzzleSession.IsPlayableStage(SceneManager.GetActiveScene().name);
     }
 
-    void Start()
+    private void Start()
     {
         MaxBalls = balls != null ? balls.transform.childCount : 0;
+        if (enhancedStage)
+        {
+            audioSource = GetComponent<AudioSource>();
+            if (audioSource == null)
+            {
+                audioSource = gameObject.AddComponent<AudioSource>();
+                audioSource.playOnAwake = false;
+                audioSource.spatialBlend = 0f;
+            }
+            PrepareFallbackSounds();
+        }
         ResetGoalState();
 
         if (stagenunberText != null)
@@ -46,14 +70,27 @@ public class Goalcontroll : MonoBehaviour
         }
     }
 
-    void Update()
+    private void OnDestroy()
     {
-        // 破棄済みオブジェクトがリストへ残ってもカウントしないよう整理します。
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+
+        if (generatedStarSound != null) Destroy(generatedStarSound);
+        if (generatedClearSound != null) Destroy(generatedClearSound);
+        if (generatedRecordSound != null) Destroy(generatedRecordSound);
+    }
+
+    private void Update()
+    {
+        // 破棄済みオブジェクトを除外し、複数Colliderでも1個のボールとして数えます。
         goalList.RemoveAll(goalObject => goalObject == null);
         UpdateGoalCount();
 
         bool allBallsInGoal = MaxBalls > 0 && goalCount == MaxBalls;
-        if (PlayerControler.Playing && allBallsInGoal)
+        if (PlayerControler.Playing && PlayerControler.CurrentState == PlayerControler.GameState.Playing &&
+            allBallsInGoal && !isgoal && !isfailed)
         {
             countdown -= Time.deltaTime;
             if (countdownText != null)
@@ -61,19 +98,14 @@ public class Goalcontroll : MonoBehaviour
                 countdownText.text = Mathf.Max(0f, countdown).ToString("F1");
             }
 
-            if (countdown <= 0f && !isgoal)
+            if (countdown <= 0f)
             {
                 CompleteStage();
             }
         }
-        else if (!isgoal)
+        else if (!isgoal && !isfailed)
         {
             ResetCountdown();
-        }
-
-        if (!UIInputFocusGuard.IsTextInputFocused && Input.GetKeyDown(KeyCode.R))
-        {
-            restart();
         }
     }
 
@@ -98,17 +130,18 @@ public class Goalcontroll : MonoBehaviour
 
     private static GameObject GetGoalObject(Collider other)
     {
-        if (other == null)
-        {
-            return null;
-        }
-
+        if (other == null) return null;
         return other.attachedRigidbody != null ? other.attachedRigidbody.gameObject : other.gameObject;
     }
 
     private static bool IsGoalTarget(GameObject target)
     {
         return target.CompareTag("Fe") || target.CompareTag("beachball") || target.CompareTag("Superball");
+    }
+
+    public bool IsTargetInGoal(GameObject target)
+    {
+        return target != null && goalList.Contains(target);
     }
 
     private void UpdateGoalCount()
@@ -122,85 +155,178 @@ public class Goalcontroll : MonoBehaviour
 
     private void CompleteStage()
     {
-        isgoal = true;
-        HasClearedCurrentStage = true;
-        PlayerControler.MarkCleared();
-
-        float weight = PlayerControler.weights;
-        int stars = StageScoreCalculator.CalculateStars(weight, PlayerControler.MaxWeight);
-        ApplyStarImages(stars);
-
-        string stageId = SceneManager.GetActiveScene().name;
-        GameProgressStore.RecordClear(stageId, stagenunber, stars, weight);
-        Title.ClearCount = Mathf.Max(Title.ClearCount, stagenunber);
-
-        if (resultUI != null)
-        {
-            resultUI.SetActive(true);
-        }
-        if (camerafilm != null)
-        {
-            camerafilm.SetActive(true);
-        }
-        if (countdownText != null)
-        {
-            countdownText.text = null;
-        }
-
-        Time.timeScale = 0f;
-    }
-
-    private void ApplyStarImages(int stars)
-    {
-        if (hosiImages == null)
+        if (isgoal || isfailed)
         {
             return;
         }
 
+        isgoal = true;
+        HasClearedCurrentStage = true;
+        MagneticPuzzleSession.Active?.MarkFinished();
+        PlayerControler.MarkCleared();
+
+        float weight = PlayerControler.weights;
+        float maxWeight = PlayerControler.MaxWeight;
+        int stars = StageScoreCalculator.CalculateStars(weight, maxWeight);
+
+        // 1-7、1-8はテスト用なので、従来の即時リザルトだけを使います。
+        if (!enhancedStage)
+        {
+            ApplyStarImages(stars);
+            GameProgressStore.RecordClear(SceneManager.GetActiveScene().name, stagenunber, stars, weight);
+            Title.ClearCount = Mathf.Max(Title.ClearCount, stagenunber);
+            if (resultUI != null) resultUI.SetActive(true);
+            if (camerafilm != null) camerafilm.SetActive(true);
+            if (countdownText != null) countdownText.text = null;
+            Time.timeScale = 0f;
+            return;
+        }
+
+        ApplyStarImages(0);
+
+        MagneticPuzzleSession session = MagneticPuzzleSession.Active;
+        int magnetCount = FindFirstObjectByType<instantiatemagumeto>()?.UserMagnetCount ?? 0;
+        float clearTime = session != null ? session.ElapsedTime : 0f;
+        int operations = session != null ? session.OperationCount : 0;
+        StageRecordUpdate recordUpdate = GameProgressStore.RecordClear(
+            SceneManager.GetActiveScene().name, stagenunber, stars, weight, magnetCount, clearTime, operations);
+        Title.ClearCount = Mathf.Max(Title.ClearCount, stagenunber);
+
+        if (resultUI != null) resultUI.SetActive(true);
+        if (camerafilm != null) camerafilm.SetActive(true);
+        if (countdownText != null) countdownText.text = null;
+        PlayClip(clearSound);
+        MagneticPuzzleRuntimeUI.Instance?.ShowResult(stars, weight, maxWeight, magnetCount, clearTime, operations, recordUpdate);
+        Time.timeScale = 0f;
+        StartCoroutine(PlayClearSequence(stars, recordUpdate));
+    }
+
+    private IEnumerator PlayClearSequence(int stars, StageRecordUpdate recordUpdate)
+    {
+        ApplyStarImages(0);
+        MagneticPuzzleRuntimeUI.Instance?.SetDisplayedStars(0);
+        if (stars > 0)
+        {
+            for (int index = 1; index <= stars; index++)
+            {
+                yield return new WaitForSecondsRealtime(0.35f);
+                ApplyStarImages(index);
+                MagneticPuzzleRuntimeUI.Instance?.SetDisplayedStars(index);
+                PlayClip(starLightSound);
+            }
+        }
+        else
+        {
+            yield return new WaitForSecondsRealtime(0.35f);
+        }
+
+        if (recordUpdate.starsNewRecord || recordUpdate.weightNewRecord ||
+            recordUpdate.magnetCountNewRecord || recordUpdate.timeNewRecord || recordUpdate.operationsNewRecord)
+        {
+            PlayClip(newRecordSound);
+        }
+        MagneticPuzzleRuntimeUI.Instance?.SetResultButtonsInteractable(true);
+    }
+
+    private void ApplyStarImages(int stars)
+    {
+        if (hosiImages == null) return;
+        int safeStars = Mathf.Clamp(stars, 0, 3);
         for (int index = 0; index < hosiImages.Length; index++)
         {
-            if (hosiImages[index] == null || !hosiImages[index].TryGetComponent(out UnityEngine.UI.Image image))
+            if (hosiImages[index] != null && hosiImages[index].TryGetComponent(out UnityEngine.UI.Image image))
             {
-                continue;
+                image.sprite = index < safeStars ? hoshiImageiitro : hosiImage;
             }
-
-            image.sprite = index < stars ? hoshiImageiitro : hosiImage;
         }
+    }
+
+    private void PlayClip(AudioClip clip)
+    {
+        if (clip == null) return;
+        if (audioSource == null) audioSource = GetComponent<AudioSource>();
+        if (audioSource != null) audioSource.PlayOneShot(clip);
+    }
+
+    /// <summary>
+    /// シーンに音素材が未設定でも演出が完全に無音にならないよう、短い通知音を用意します。
+    /// InspectorでAudioClipを設定した場合は、その素材を優先して使います。
+    /// </summary>
+    private void PrepareFallbackSounds()
+    {
+        if (starLightSound == null)
+        {
+            generatedStarSound = CreateTone("StarLightFallback", 880f, 0.12f, 0.12f);
+            starLightSound = generatedStarSound;
+        }
+        if (clearSound == null)
+        {
+            generatedClearSound = CreateTone("ClearFallback", 660f, 0.24f, 0.14f);
+            clearSound = generatedClearSound;
+        }
+        if (newRecordSound == null)
+        {
+            generatedRecordSound = CreateTone("NewRecordFallback", 1040f, 0.18f, 0.12f);
+            newRecordSound = generatedRecordSound;
+        }
+    }
+
+    private static AudioClip CreateTone(string clipName, float frequency, float duration, float volume)
+    {
+        const int sampleRate = 44100;
+        int sampleCount = Mathf.Max(1, Mathf.RoundToInt(sampleRate * duration));
+        float[] samples = new float[sampleCount];
+        int fadeSamples = Mathf.Max(1, Mathf.RoundToInt(sampleRate * 0.02f));
+        for (int index = 0; index < sampleCount; index++)
+        {
+            float fadeIn = Mathf.Clamp01(index / (float)fadeSamples);
+            float fadeOut = Mathf.Clamp01((sampleCount - index - 1) / (float)fadeSamples);
+            float envelope = Mathf.Min(fadeIn, fadeOut);
+            samples[index] = Mathf.Sin(2f * Mathf.PI * frequency * index / sampleRate) * volume * envelope;
+        }
+
+        AudioClip clip = AudioClip.Create(clipName, sampleCount, 1, sampleRate, false);
+        clip.SetData(samples, 0);
+        return clip;
     }
 
     private void ResetCountdown()
     {
         countdown = GoalHoldSeconds;
-        if (countdownText != null)
-        {
-            countdownText.text = null;
-        }
+        if (countdownText != null) countdownText.text = null;
     }
 
     private void ResetGoalState()
     {
+        StopAllCoroutines();
         Time.timeScale = 1f;
         goalList.Clear();
         goalCount = 0;
         isgoal = false;
+        isfailed = false;
         HasClearedCurrentStage = false;
         PlayerControler.ResetSimulationState();
         ResetCountdown();
         ApplyStarImages(0);
         UpdateGoalCount();
 
-        if (resultUI != null)
-        {
-            resultUI.SetActive(false);
-        }
-        if (camerafilm != null)
-        {
-            camerafilm.SetActive(false);
-        }
-        if (rankingUI != null)
-        {
-            rankingUI.SetActive(false);
-        }
+        if (resultUI != null) resultUI.SetActive(false);
+        if (camerafilm != null) camerafilm.SetActive(false);
+        if (rankingUI != null) rankingUI.SetActive(false);
+        MagneticPuzzleRuntimeUI.Instance?.HideResult();
+    }
+
+    /// <summary>セッション管理から呼ばれる失敗画面です。クリア記録は保存しません。</summary>
+    public void FailStage(string reason)
+    {
+        if (isgoal || isfailed) return;
+        isfailed = true;
+        HasClearedCurrentStage = false;
+        PlayerControler.MarkFailed();
+        if (resultUI != null) resultUI.SetActive(false);
+        if (camerafilm != null) camerafilm.SetActive(false);
+        MagneticPuzzleRuntimeUI.Instance?.ShowFailure(reason);
+        Time.timeScale = 0f;
     }
 
     public void RestartGame()
@@ -215,9 +341,10 @@ public class Goalcontroll : MonoBehaviour
         SceneManager.LoadScene("Title");
     }
 
-    // 既存のRキー用リセット処理です。各ボール・磁石の既存リセット処理と共存します。
+    // 既存のRキー用リセット処理とボタン参照を統合します。
     public void restart()
     {
+        PlayerControler.Instance?.RestartAttempt();
         ResetGoalState();
     }
 
@@ -226,8 +353,7 @@ public class Goalcontroll : MonoBehaviour
         Time.timeScale = 1f;
         Scene activeScene = SceneManager.GetActiveScene();
         int nextBuildIndex = activeScene.buildIndex + 1;
-
-        // Build Settingsの次のシーンを使い、最終ステージ番号「6」への直書きをなくします。
+        // Build Settingsの範囲外を参照せず、最終ステージ後はタイトルへ戻します。
         if (activeScene.buildIndex >= 0 && nextBuildIndex < SceneManager.sceneCountInBuildSettings)
         {
             SceneManager.LoadScene(nextBuildIndex);
@@ -240,25 +366,13 @@ public class Goalcontroll : MonoBehaviour
 
     public void ranking()
     {
-        if (rankingUI != null)
-        {
-            rankingUI.SetActive(true);
-        }
-        if (resultUI != null)
-        {
-            resultUI.SetActive(false);
-        }
+        if (rankingUI != null) rankingUI.SetActive(true);
+        if (resultUI != null) resultUI.SetActive(false);
     }
 
     public void result()
     {
-        if (rankingUI != null)
-        {
-            rankingUI.SetActive(false);
-        }
-        if (resultUI != null)
-        {
-            resultUI.SetActive(true);
-        }
+        if (rankingUI != null) rankingUI.SetActive(false);
+        if (resultUI != null) resultUI.SetActive(true);
     }
 }
