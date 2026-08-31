@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -164,6 +165,93 @@ public static class GameProgressStore
         return TryGetInt(stageId, "BestOperations", out bestOperations);
     }
 
+    /// <summary>チャレンジの現在バージョン記録を読み込みます。過去バージョンの記録も保持します。</summary>
+    public static ChallengeRecord GetChallengeRecord(string stageId, string challengeId, int configVersion)
+    {
+        ChallengeRecord record = new ChallengeRecord
+        {
+            stageId = stageId,
+            challengeId = challengeId,
+            configVersion = configVersion,
+            savedConfigVersion = -1
+        };
+        if (!TryGetChallengeIds(stageId, challengeId, out string safeStageId, out string safeChallengeId))
+        {
+            return record;
+        }
+
+        string prefix = GetChallengeKeyPrefix(safeStageId, safeChallengeId);
+        record.completed = PlayerPrefs.GetInt(prefix + "Completed", 0) == 1;
+        record.savedConfigVersion = PlayerPrefs.GetInt(prefix + "ConfigVersion", -1);
+        record.completedInCurrentVersion = record.completed && record.savedConfigVersion == configVersion;
+        record.completedAtUtcTicks = TryParseTicks(PlayerPrefs.GetString(prefix + "CompletedAt", string.Empty));
+        record.hasBestWeight = TryGetChallengeFloat(prefix + "BestWeight", out record.bestWeight);
+        record.hasBestTime = TryGetChallengeFloat(prefix + "BestTime", out record.bestTime);
+        record.hasBestOperations = TryGetChallengeInt(prefix + "BestOperations", out record.bestOperations);
+        record.hasBestMagnetCount = TryGetChallengeInt(prefix + "BestMagnetCount", out record.bestMagnetCount);
+        return record;
+    }
+
+    /// <summary>
+    /// クリア確定時だけ呼び出し、設定された記録項目を最小値基準で更新します。
+    /// </summary>
+    public static ChallengeRecord RecordChallengeCompletion(
+        string stageId, string challengeId, int configVersion, float weight, float clearTime,
+        int operations, int magnetCount, bool saveChallengeCompletion, bool saveBestWeight,
+        bool saveBestTime, bool saveBestOperations, bool saveBestMagnetCount)
+    {
+        ChallengeRecord empty = GetChallengeRecord(stageId, challengeId, configVersion);
+        if (!TryGetChallengeIds(stageId, challengeId, out string safeStageId, out string safeChallengeId))
+        {
+            return empty;
+        }
+
+        string prefix = GetChallengeKeyPrefix(safeStageId, safeChallengeId);
+        bool wrote = false;
+        if (saveChallengeCompletion)
+        {
+            PlayerPrefs.SetInt(prefix + "Completed", 1);
+            PlayerPrefs.SetString(prefix + "CompletedAt", DateTime.UtcNow.Ticks.ToString());
+            PlayerPrefs.SetInt(prefix + "ConfigVersion", Mathf.Max(0, configVersion));
+            wrote = true;
+        }
+        if (saveBestWeight && IsValidNonNegative(weight) &&
+            (!PlayerPrefs.HasKey(prefix + "BestWeight") || weight < PlayerPrefs.GetFloat(prefix + "BestWeight")))
+        {
+            PlayerPrefs.SetFloat(prefix + "BestWeight", weight);
+            wrote = true;
+        }
+        if (saveBestTime && IsValidNonNegative(clearTime) &&
+            (!PlayerPrefs.HasKey(prefix + "BestTime") || clearTime < PlayerPrefs.GetFloat(prefix + "BestTime")))
+        {
+            PlayerPrefs.SetFloat(prefix + "BestTime", clearTime);
+            wrote = true;
+        }
+        if (saveBestOperations && operations >= 0 &&
+            (!PlayerPrefs.HasKey(prefix + "BestOperations") || operations < PlayerPrefs.GetInt(prefix + "BestOperations")))
+        {
+            PlayerPrefs.SetInt(prefix + "BestOperations", operations);
+            wrote = true;
+        }
+        if (saveBestMagnetCount && magnetCount >= 0 &&
+            (!PlayerPrefs.HasKey(prefix + "BestMagnetCount") || magnetCount < PlayerPrefs.GetInt(prefix + "BestMagnetCount")))
+        {
+            PlayerPrefs.SetInt(prefix + "BestMagnetCount", magnetCount);
+            wrote = true;
+        }
+
+        if (wrote)
+        {
+            // 完了フラグを保存しない設定でも、更新したベスト記録がどのConfig版かを残します。
+            if (!saveChallengeCompletion)
+            {
+                PlayerPrefs.SetInt(prefix + "ConfigVersion", Mathf.Max(0, configVersion));
+            }
+            PlayerPrefs.Save();
+        }
+        return GetChallengeRecord(safeStageId, safeChallengeId, configVersion);
+    }
+
     private static bool TryGetFloat(string stageId, string valueName, out float value)
     {
         string key = GetStageKey(stageId, valueName);
@@ -194,6 +282,42 @@ public static class GameProgressStore
     {
         return KeyPrefix + (stageId ?? string.Empty).Trim() + "." + valueName;
     }
+
+    private static bool TryGetChallengeIds(string stageId, string challengeId, out string safeStageId, out string safeChallengeId)
+    {
+        safeStageId = (stageId ?? string.Empty).Trim();
+        safeChallengeId = (challengeId ?? string.Empty).Trim();
+        return !string.IsNullOrWhiteSpace(safeStageId) && !string.IsNullOrWhiteSpace(safeChallengeId);
+    }
+
+    private static string GetChallengeKeyPrefix(string stageId, string challengeId)
+    {
+        return KeyPrefix.Replace("Progress.", "Challenge.") + stageId + "." + challengeId + ".";
+    }
+
+    private static bool TryGetChallengeFloat(string key, out float value)
+    {
+        if (!PlayerPrefs.HasKey(key)) { value = 0f; return false; }
+        value = PlayerPrefs.GetFloat(key);
+        return IsValidNonNegative(value);
+    }
+
+    private static bool TryGetChallengeInt(string key, out int value)
+    {
+        if (!PlayerPrefs.HasKey(key)) { value = 0; return false; }
+        value = PlayerPrefs.GetInt(key);
+        return value >= 0;
+    }
+
+    private static long TryParseTicks(string value)
+    {
+        return long.TryParse(value, out long ticks) && ticks >= 0 ? ticks : 0L;
+    }
+
+    private static bool IsValidNonNegative(float value)
+    {
+        return !float.IsNaN(value) && !float.IsInfinity(value) && value >= 0f;
+    }
 }
 
 /// <summary>ステージ選択・結果画面で使う保存済み記録です。</summary>
@@ -221,4 +345,23 @@ public struct StageRecordUpdate
     public bool magnetCountNewRecord;
     public bool timeNewRecord;
     public bool operationsNewRecord;
+}
+
+public struct ChallengeRecord
+{
+    public string stageId;
+    public string challengeId;
+    public int configVersion;
+    public int savedConfigVersion;
+    public bool completed;
+    public bool completedInCurrentVersion;
+    public long completedAtUtcTicks;
+    public bool hasBestWeight;
+    public float bestWeight;
+    public bool hasBestTime;
+    public float bestTime;
+    public bool hasBestOperations;
+    public int bestOperations;
+    public bool hasBestMagnetCount;
+    public int bestMagnetCount;
 }

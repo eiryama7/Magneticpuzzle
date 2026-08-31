@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 679d6422316584fb8bef1d253bf01807, type: 3}
+  m_Name: StageRuleSystemTest
+  m_EditorClassIdentifier: Assembly-CSharp::StageRuleConfig
+  stageId: StageRuleSystemTest
+  displayName: "\u30B9\u30C6\u30FC\u30B8\u30EB\u30FC\u30EB\u57FA\u76E4\u30C6\u30B9\u30C8"
+  challengeId: switch-door
+  configVersion: 1
+  rulesEnabled: 1
+  useMaximumMagnetCount: 1
+  maximumMagnetCount: 3
+  requireExactMagnetCountOnClear: 0
+  requiredMagnetCountOnClear: 0
+  useWeightLimit: 1
+  maximumWeight: 15
+  weightLimitBehavior: 0
+  useTimeLimit: 0
+  timeLimitSeconds: 0
+  timerStartTiming: 2
+  useOperationLimit: 1
+  maximumOperationCount: 20
+  operationLimitBehavior: 0
+  prohibitReset: 0
+  requireAllBallsSimultaneously: 1
+  simultaneousGoalHoldSeconds: 2
+  requireSwitchNeverReleased: 0
+  requiredSwitches:
+  - switchId: test-switch
+    displayName: "\u30C6\u30B9\u30C8\u30B9\u30A4\u30C3\u30C1"
+    mustBeActivated: 1
+    mustRemainActiveAfterActivation: 0
+  requiredGimmicks:
+  - gimmickId: test-door
+    displayName: "\u30C6\u30B9\u30C8\u6249"
+    requirementMode: 1
+  useFallFailure: 1
+  fallThresholdY: -10
+  useStoppedBallFailure: 0
+  stoppedVelocityThreshold: 0.05
+  stoppedDurationSeconds: 5
+  showRulesAtStageStart: 1
+  showRulePanelDuringPlay: 1
+  showRemainingTime: 1
+  showRemainingOperations: 1
+  showMagnetCount: 1
+  showWeight: 1
+  showSwitchProgress: 1
+  showGimmickProgress: 1
+  showTemporaryConditionMessages: 1
+  saveChallengeCompletion: 1
+  saveBestWeight: 1
+  saveBestTime: 1
+  saveBestOperations: 1
+  saveBestMagnetCount: 1

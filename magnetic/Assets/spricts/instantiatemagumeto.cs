@@ -12,7 +12,8 @@ public enum MagnetPlacementStatus
     NoSurface,
     ForbiddenSurface,
     Overlapping,
-    WeightExceeded
+    WeightExceeded,
+    MagnetCountExceeded
 }
 
 /// <summary>プレビューと確定配置で共有する判定結果です。</summary>
@@ -23,6 +24,7 @@ public struct MagnetPlacementEvaluation
     public Quaternion rotation;
     public Vector3 scale;
     public float weight;
+    public string message;
 
     public bool CanPlace => status == MagnetPlacementStatus.Placeable;
 }
@@ -89,6 +91,9 @@ public class instantiatemagumeto : MonoBehaviour
     public bool CanUndo => PlayerControler.CurrentState == PlayerControler.GameState.Building && UserMagnetCount > 0;
     public MagnetPlacementEvaluation LastEvaluation => lastEvaluation;
 
+    private int lastNotifiedMagnetCount = -1;
+    private float lastNotifiedWeight = float.NaN;
+
     private void Awake()
     {
         magunets = CreateEmptyMagnet();
@@ -102,6 +107,7 @@ public class instantiatemagumeto : MonoBehaviour
         {
             cursorPrefab.SetActive(false);
         }
+        NotifyRuleMetrics();
     }
 
     private void Update()
@@ -138,6 +144,7 @@ public class instantiatemagumeto : MonoBehaviour
         }
 
         UpdatePlacementPreview();
+        NotifyRuleMetrics();
     }
 
     private void UpdateCursorPosition()
@@ -225,10 +232,27 @@ public class instantiatemagumeto : MonoBehaviour
             return evaluation;
         }
 
-        if (PlayerControler.weights + evaluation.weight > PlayerControler.MaxWeight * PlacementLimitRate)
+        StageRuleRuntime runtime = StageRuleRuntime.Active;
+        bool ruleOwnsWeightLimit = runtime != null && runtime.IsRulesEnabled &&
+            runtime.Config != null && runtime.Config.useWeightLimit;
+        if (!ruleOwnsWeightLimit &&
+            PlayerControler.weights + evaluation.weight > PlayerControler.MaxWeight * PlacementLimitRate)
         {
             evaluation.status = MagnetPlacementStatus.WeightExceeded;
             return evaluation;
+        }
+
+        if (runtime != null && runtime.IsRulesEnabled)
+        {
+            RuleCheckResult ruleCheck = runtime.CanPlaceMagnet(
+                UserMagnetCount, PlayerControler.weights, evaluation.weight);
+            if (!ruleCheck.allowed)
+            {
+                evaluation.message = ruleCheck.message;
+                evaluation.status = ruleCheck.violationCode == RuleViolationCode.MagnetCountExceeded
+                    ? MagnetPlacementStatus.MagnetCountExceeded : MagnetPlacementStatus.WeightExceeded;
+                return evaluation;
+            }
         }
 
         ApplyPreviewTransform(evaluation);
@@ -253,7 +277,8 @@ public class instantiatemagumeto : MonoBehaviour
             }
         }
 
-        string message = GetPlacementReason(evaluation.status);
+        string message = string.IsNullOrWhiteSpace(evaluation.message)
+            ? GetPlacementReason(evaluation.status) : evaluation.message;
         if (kariweightText != null)
         {
             kariweightText.text = evaluation.CanPlace
@@ -332,6 +357,34 @@ public class instantiatemagumeto : MonoBehaviour
             return null;
         }
 
+        StageRuleRuntime runtime = StageRuleRuntime.Active;
+        if (runtime != null && runtime.IsRulesEnabled)
+        {
+            RuleCheckResult placementCheck = runtime.CanPlaceMagnet(
+                UserMagnetCount, PlayerControler.weights, evaluation.weight);
+            if (!placementCheck.allowed)
+            {
+                evaluation.message = placementCheck.message;
+                evaluation.status = placementCheck.violationCode == RuleViolationCode.MagnetCountExceeded
+                    ? MagnetPlacementStatus.MagnetCountExceeded : MagnetPlacementStatus.WeightExceeded;
+                ShowEvaluation(evaluation);
+                return null;
+            }
+
+            MagneticPuzzleSession session = MagneticPuzzleSession.Active;
+            RuleCheckResult operationCheck = session != null
+                ? session.CanPerformOperation(OperationType.PlaceMagnet) : RuleCheckResult.Allowed();
+            if (!operationCheck.allowed)
+            {
+                MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage(operationCheck.message);
+                if (operationCheck.shouldFail)
+                {
+                    session?.TryRegisterOperation(OperationType.PlaceMagnet);
+                }
+                return null;
+            }
+        }
+
         GameButtonManeger?.CanselButtons();
         GameObject rectangle = Instantiate(magunets.MagunetPrefab, evaluation.position, evaluation.rotation);
         rectangle.transform.localScale = evaluation.scale;
@@ -361,7 +414,8 @@ public class instantiatemagumeto : MonoBehaviour
         }
 
         userMagnets.Add(rectangle);
-        MagneticPuzzleSession.Active?.RegisterOperation();
+        MagneticPuzzleSession.Active?.RegisterOperation(OperationType.PlaceMagnet);
+        NotifyRuleMetrics();
         return rectangle;
     }
 
@@ -459,13 +513,26 @@ public class instantiatemagumeto : MonoBehaviour
 
         int lastIndex = userMagnets.Count - 1;
         GameObject magnetObject = userMagnets[lastIndex];
+        MagneticPuzzleSession session = MagneticPuzzleSession.Active;
+        RuleCheckResult operationCheck = session != null
+            ? session.CanPerformOperation(OperationType.Undo) : RuleCheckResult.Allowed();
+        if (!operationCheck.allowed)
+        {
+            MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage(operationCheck.message);
+            if (operationCheck.shouldFail)
+            {
+                session?.TryRegisterOperation(OperationType.Undo);
+            }
+            return;
+        }
         userMagnets.RemoveAt(lastIndex);
         SubtractMagnetWeight(magnetObject);
         if (magnetObject != null)
         {
             Destroy(magnetObject);
         }
-        MagneticPuzzleSession.Active?.RegisterOperation();
+        session?.RegisterOperation(OperationType.Undo);
+        NotifyRuleMetrics();
     }
 
     // ボタンイベントへ設定しやすい短い別名です。
@@ -476,6 +543,17 @@ public class instantiatemagumeto : MonoBehaviour
 
     public void DeleteAllUserMagnets()
     {
+        DeleteAllUserMagnetsInternal(true);
+    }
+
+    /// <summary>ステージリセット専用。リセット中の削除はプレイヤー操作として数えません。</summary>
+    public void DeleteAllUserMagnetsForReset()
+    {
+        DeleteAllUserMagnetsInternal(false);
+    }
+
+    private void DeleteAllUserMagnetsInternal(bool countOperation)
+    {
         RemoveDestroyedMagnets();
         if (PlayerControler.CurrentState != PlayerControler.GameState.Building)
         {
@@ -483,6 +561,21 @@ public class instantiatemagumeto : MonoBehaviour
         }
 
         bool deletedAny = userMagnets.Count > 0;
+        MagneticPuzzleSession session = MagneticPuzzleSession.Active;
+        if (deletedAny && countOperation)
+        {
+            RuleCheckResult operationCheck = session != null
+                ? session.CanPerformOperation(OperationType.DeleteAllMagnets) : RuleCheckResult.Allowed();
+            if (!operationCheck.allowed)
+            {
+                MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage(operationCheck.message);
+                if (operationCheck.shouldFail)
+                {
+                    session?.TryRegisterOperation(OperationType.DeleteAllMagnets);
+                }
+                return;
+            }
+        }
         for (int index = userMagnets.Count - 1; index >= 0; index--)
         {
             GameObject magnetObject = userMagnets[index];
@@ -494,10 +587,11 @@ public class instantiatemagumeto : MonoBehaviour
         }
         userMagnets.Clear();
         CancelPreviewOnly();
-        if (deletedAny)
+        if (deletedAny && countOperation)
         {
-            MagneticPuzzleSession.Active?.RegisterOperation();
+            session?.RegisterOperation(OperationType.DeleteAllMagnets);
         }
+        NotifyRuleMetrics();
     }
 
     public void DeleteAll()
@@ -517,6 +611,39 @@ public class instantiatemagumeto : MonoBehaviour
         {
             userMagnets.Remove(magnetObject);
         }
+        NotifyRuleMetrics();
+    }
+
+    /// <summary>ルールRuntimeへ現在の磁石数と重量を通知します。値が変わった時だけ通知します。</summary>
+    public void NotifyRuleMetrics()
+    {
+        StageRuleRuntime runtime = StageRuleRuntime.Active;
+        if (runtime == null || !runtime.IsInitialized)
+        {
+            return;
+        }
+
+        int count = UserMagnetCount;
+        float weight = PlayerControler.weights;
+        bool weightChanged = float.IsNaN(lastNotifiedWeight) || !Mathf.Approximately(lastNotifiedWeight, weight);
+        if (count != lastNotifiedMagnetCount)
+        {
+            lastNotifiedMagnetCount = count;
+            runtime.NotifyMagnetCountChanged(count);
+        }
+        if (weightChanged)
+        {
+            lastNotifiedWeight = weight;
+            runtime.NotifyWeightChanged(weight);
+        }
+    }
+
+    /// <summary>ルール側の試行状態が初期化された後、現在値を必ず再送します。</summary>
+    public void ForceNotifyRuleMetrics()
+    {
+        lastNotifiedMagnetCount = -1;
+        lastNotifiedWeight = float.NaN;
+        NotifyRuleMetrics();
     }
 
     private void SubtractMagnetWeight(GameObject magnetObject)
@@ -613,6 +740,7 @@ public class instantiatemagumeto : MonoBehaviour
         {
             case MagnetPlacementStatus.Overlapping: return "ステージ上の物体と重なっています";
             case MagnetPlacementStatus.WeightExceeded: return "重量上限を超えています";
+            case MagnetPlacementStatus.MagnetCountExceeded: return "磁石の本数上限を超えています";
             case MagnetPlacementStatus.NoSurface:
             case MagnetPlacementStatus.ForbiddenSurface: return "ここには配置できません";
             case MagnetPlacementStatus.Placeable: return "配置できます";

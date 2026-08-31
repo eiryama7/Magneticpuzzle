@@ -23,17 +23,25 @@ public class MagneticPuzzleSession : MonoBehaviour
     [SerializeField] private bool 時間切れ判定を有効にする = false;
 
     private readonly List<PartSnapshot> startSnapshot = new List<PartSnapshot>();
+    private readonly List<GameObject> ballTargets = new List<GameObject>();
     private Goalcontroll goalController;
+    private StageRuleRuntime stageRuleRuntime;
     private bool snapshotCaptured;
     private bool attemptFinished;
-    private float elapsedTime;
+    private bool missingBallWarningShown;
+    private bool runtimeWasInitializedBeforeSession;
+    private float legacyElapsedTime;
+    private int legacyOperationCount;
     private float stoppedTime;
 
     public static MagneticPuzzleSession Active { get; private set; }
-    public float ElapsedTime => elapsedTime;
-    public int OperationCount { get; private set; }
+    public float ElapsedTime => RulesActive ? stageRuleRuntime.ElapsedTime : legacyElapsedTime;
+    public int OperationCount => RulesActive ? stageRuleRuntime.OperationCount : legacyOperationCount;
     public bool HasStartedAttempt { get; private set; }
     public bool IsFinished => attemptFinished;
+
+    private bool RulesActive => stageRuleRuntime != null &&
+        stageRuleRuntime.IsInitialized && stageRuleRuntime.IsRulesEnabled;
 
     private void Awake()
     {
@@ -45,10 +53,17 @@ public class MagneticPuzzleSession : MonoBehaviour
 
         Active = this;
         goalController = FindFirstObjectByType<Goalcontroll>();
+        stageRuleRuntime = StageRuleProvider.Active != null ? StageRuleProvider.Active.Runtime : null;
+        if (stageRuleRuntime != null)
+        {
+            runtimeWasInitializedBeforeSession = stageRuleRuntime.IsInitialized;
+            stageRuleRuntime.FailureRequested += OnRuleFailureRequested;
+        }
     }
 
     private void Start()
     {
+        CacheBallTargets();
         BeginStage();
     }
 
@@ -57,6 +72,11 @@ public class MagneticPuzzleSession : MonoBehaviour
         if (Active == this)
         {
             Active = null;
+        }
+
+        if (stageRuleRuntime != null)
+        {
+            stageRuleRuntime.FailureRequested -= OnRuleFailureRequested;
         }
     }
 
@@ -69,9 +89,17 @@ public class MagneticPuzzleSession : MonoBehaviour
         }
 
         // Time.deltaTimeを使うため、一時停止・ヘルプ表示中は時間が進みません。
-        elapsedTime += Time.deltaTime;
+        if (RulesActive)
+        {
+            stageRuleRuntime.Tick(Time.deltaTime);
+        }
+        else
+        {
+            legacyElapsedTime += Time.deltaTime;
+        }
 
-        if (PlayerControler.Playing && 時間切れ判定を有効にする && 制限時間 > 0f && elapsedTime >= 制限時間)
+        if (!RulesActive && PlayerControler.Playing && 時間切れ判定を有効にする && 制限時間 > 0f &&
+            legacyElapsedTime >= 制限時間)
         {
             Fail("時間切れです");
             return;
@@ -82,8 +110,15 @@ public class MagneticPuzzleSession : MonoBehaviour
             return;
         }
 
-        GameObject[] targets = GetBallObjects();
-        for (int index = 0; index < targets.Length; index++)
+        IReadOnlyList<GameObject> targets = GetBallObjects();
+        if (RulesActive && stageRuleRuntime.Config.requireAllBallsSimultaneously &&
+            HasMissingBallTarget())
+        {
+            Fail(RuleViolationCode.InvalidStageConfiguration,
+                "同時ゴールの対象ボールが実行中に消失しました");
+            return;
+        }
+        for (int index = 0; index < targets.Count; index++)
         {
             GameObject target = targets[index];
             if (target == null)
@@ -91,19 +126,26 @@ public class MagneticPuzzleSession : MonoBehaviour
                 continue;
             }
 
-            if (target.transform.position.y < fall判定Y座標)
+            bool useFallFailure = RulesActive ? stageRuleRuntime.Config.useFallFailure : true;
+            float fallThreshold = RulesActive ? stageRuleRuntime.Config.fallThresholdY : fall判定Y座標;
+            if (useFallFailure && target.transform.position.y < fallThreshold)
             {
-                Fail("ボールが落下しました");
+                Fail(RuleViolationCode.BallFell, "ボールが落下しました");
                 return;
             }
         }
 
-        if (停止判定を有効にする && IsAllActiveBallsStopped(targets))
+        bool useStoppedFailure = RulesActive ? stageRuleRuntime.Config.useStoppedBallFailure : 停止判定を有効にする;
+        float stoppedVelocityThreshold = RulesActive
+            ? stageRuleRuntime.Config.stoppedVelocityThreshold : 停止とみなす速度;
+        float stoppedDuration = RulesActive
+            ? stageRuleRuntime.Config.stoppedDurationSeconds : 停止継続秒数;
+        if (useStoppedFailure && IsAllActiveBallsStopped(targets, stoppedVelocityThreshold))
         {
             stoppedTime += Time.deltaTime;
-            if (stoppedTime >= 停止継続秒数)
+            if (stoppedTime >= stoppedDuration)
             {
-                Fail("ボールが停止しました");
+                Fail(RuleViolationCode.BallsStopped, "ボールが停止しました");
             }
         }
         else
@@ -138,7 +180,12 @@ public class MagneticPuzzleSession : MonoBehaviour
 
         snapshotCaptured = true;
         attemptFinished = false;
-        BeginStage();
+        // ルール有効時は配置操作中のタイマー・操作数をリセットしません。
+        // FirstPlayerOperationなど、設定された開始タイミングを保持するためです。
+        if (!RulesActive)
+        {
+            BeginStage();
+        }
     }
 
     /// <summary>ステージ開始時の計測を準備します。配置前の操作も記録対象にします。</summary>
@@ -151,23 +198,86 @@ public class MagneticPuzzleSession : MonoBehaviour
 
         HasStartedAttempt = true;
         attemptFinished = false;
-        elapsedTime = 0f;
-        OperationCount = 0;
+        legacyElapsedTime = 0f;
+        legacyOperationCount = 0;
         stoppedTime = 0f;
+        // ProviderがAwakeで初期化した状態（信号の初期値を含む）を、後から来るStartで消さないようにします。
+        if (RulesActive && !runtimeWasInitializedBeforeSession)
+        {
+            stageRuleRuntime.BeginStage();
+        }
+        runtimeWasInitializedBeforeSession = false;
     }
 
     /// <summary>配置・移動・削除など、実際のプレイヤー操作を1回加算します。</summary>
     public void RegisterOperation()
     {
-        if (HasStartedAttempt && !attemptFinished)
+        RegisterOperation(OperationType.PlaceMagnet);
+    }
+
+    /// <summary>既存の引数なし入口を残した、ルール判定付きの操作登録です。</summary>
+    public void RegisterOperation(OperationType operationType)
+    {
+        TryRegisterOperation(operationType);
+    }
+
+    public bool TryRegisterOperation(OperationType operationType)
+    {
+        if (!HasStartedAttempt || attemptFinished)
         {
-            OperationCount++;
+            return false;
         }
+
+        RuleCheckResult result = CanPerformOperation(operationType);
+        if (!result.allowed)
+        {
+            if (result.shouldFail)
+            {
+                Fail(result.violationCode, result.message);
+            }
+            else
+            {
+                MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage(result.message);
+            }
+            return false;
+        }
+
+        if (RulesActive)
+        {
+            stageRuleRuntime.NotifyOperation(operationType);
+        }
+        else
+        {
+            legacyOperationCount++;
+        }
+        return true;
+    }
+
+    public RuleCheckResult CanPerformOperation(OperationType operationType)
+    {
+        return RulesActive ? stageRuleRuntime.CanPerformOperation(operationType) : RuleCheckResult.Allowed();
+    }
+
+    public bool TryBeginSimulation()
+    {
+        if (!RulesActive)
+        {
+            return true;
+        }
+
+        stageRuleRuntime.NotifyMagnetCountChanged(FindFirstObjectByType<instantiatemagumeto>()?.UserMagnetCount ?? 0);
+        stageRuleRuntime.NotifyWeightChanged(PlayerControler.weights);
+        stageRuleRuntime.BeginSimulation();
+        return stageRuleRuntime.FailureCode == RuleViolationCode.None;
     }
 
     public void MarkFinished()
     {
         attemptFinished = true;
+        if (RulesActive)
+        {
+            stageRuleRuntime.MarkFinished();
+        }
     }
 
     /// <summary>開始前の状態へ戻し、次の開始で再びスナップショットを取れるようにします。</summary>
@@ -177,9 +287,13 @@ public class MagneticPuzzleSession : MonoBehaviour
         PlayerControler.electromagnetic = false;
         attemptFinished = false;
         HasStartedAttempt = true;
-        elapsedTime = 0f;
-        OperationCount = 0;
+        legacyElapsedTime = 0f;
+        legacyOperationCount = 0;
         stoppedTime = 0f;
+        if (RulesActive)
+        {
+            stageRuleRuntime.ResetAttempt();
+        }
 
         if (!snapshotCaptured)
         {
@@ -196,6 +310,16 @@ public class MagneticPuzzleSession : MonoBehaviour
         Time.timeScale = 1f;
     }
 
+    /// <summary>StageResetManagerが物理状態を復元した後に、Session側の試行状態も初期化します。</summary>
+    public void ResetAttemptStateAfterExternalReset()
+    {
+        attemptFinished = false;
+        HasStartedAttempt = true;
+        legacyElapsedTime = 0f;
+        legacyOperationCount = 0;
+        stoppedTime = 0f;
+    }
+
     private void AddSnapshot(GameObject target, HashSet<GameObject> capturedObjects)
     {
         if (target != null && capturedObjects.Add(target))
@@ -205,6 +329,38 @@ public class MagneticPuzzleSession : MonoBehaviour
     }
 
     public void Fail(string reason)
+    {
+        Fail(RuleViolationCode.None, reason);
+    }
+
+    public void Fail(RuleViolationCode code, string reason)
+    {
+        if (attemptFinished)
+        {
+            return;
+        }
+
+        if (RulesActive && code != RuleViolationCode.None)
+        {
+            stageRuleRuntime.RequestFailure(code, reason);
+            if (attemptFinished)
+            {
+                return;
+            }
+        }
+
+        CompleteFailure(reason);
+    }
+
+    private void OnRuleFailureRequested(RuleViolationCode code, string message)
+    {
+        if (!attemptFinished)
+        {
+            CompleteFailure(message);
+        }
+    }
+
+    private void CompleteFailure(string reason)
     {
         if (attemptFinished)
         {
@@ -226,9 +382,22 @@ public class MagneticPuzzleSession : MonoBehaviour
 
     public static bool IsPlayableStage(string sceneName)
     {
-        if (string.IsNullOrWhiteSpace(sceneName) || !sceneName.StartsWith("1-"))
+        if (string.IsNullOrWhiteSpace(sceneName))
         {
             return false;
+        }
+
+        // 1-7、1-8は既存のテスト用ステージのため、明示的なProviderがあっても自動拡張しません。
+        if (string.Equals(sceneName, "1-7", System.StringComparison.Ordinal) ||
+            string.Equals(sceneName, "1-8", System.StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        if (!sceneName.StartsWith("1-"))
+        {
+            // 新しい命名のステージは、Providerを置いた場合だけルール基盤へ参加します。
+            return StageRuleProvider.Active != null;
         }
 
         if (!int.TryParse(sceneName.Substring(2), out int stageNumber))
@@ -236,15 +405,14 @@ public class MagneticPuzzleSession : MonoBehaviour
             return false;
         }
 
-        // 1-7、1-8はテスト用のため新機能を自動追加しません。
         return stageNumber >= 1 && stageNumber <= 6;
     }
 
-    private bool IsAllActiveBallsStopped(GameObject[] targets)
+    private bool IsAllActiveBallsStopped(IReadOnlyList<GameObject> targets, float stoppedVelocityThreshold)
     {
         bool hasActiveBall = false;
         bool allStopped = true;
-        for (int index = 0; index < targets.Length; index++)
+        for (int index = 0; index < targets.Count; index++)
         {
             GameObject target = targets[index];
             if (target == null || (goalController != null && goalController.IsTargetInGoal(target)))
@@ -254,7 +422,17 @@ public class MagneticPuzzleSession : MonoBehaviour
 
             hasActiveBall = true;
             Rigidbody body = target.GetComponent<Rigidbody>();
-            if (body == null || body.linearVelocity.magnitude > 停止とみなす速度)
+            if (body == null)
+            {
+                if (!missingBallWarningShown)
+                {
+                    missingBallWarningShown = true;
+                    Debug.LogWarning("停止判定の対象ボールにRigidbodyがないため、停止扱いにしません。", target);
+                }
+                allStopped = false;
+                break;
+            }
+            if (body.linearVelocity.magnitude > stoppedVelocityThreshold)
             {
                 allStopped = false;
                 break;
@@ -264,31 +442,48 @@ public class MagneticPuzzleSession : MonoBehaviour
         return hasActiveBall && allStopped;
     }
 
-    private static GameObject[] GetBallObjects()
+    private IReadOnlyList<GameObject> GetBallObjects()
     {
-        List<GameObject> targets = new List<GameObject>();
-        AddTargetsWithTag(targets, "Fe");
-        AddTargetsWithTag(targets, "beachball");
-        AddTargetsWithTag(targets, "Superball");
-        return targets.ToArray();
+        return ballTargets;
     }
 
-    private static void AddTargetsWithTag(List<GameObject> targets, string tag)
+    private void CacheBallTargets()
+    {
+        ballTargets.Clear();
+        Transform[] sceneTransforms = FindObjectsByType<Transform>(
+            FindObjectsInactive.Include, FindObjectsSortMode.None);
+        HashSet<GameObject> uniqueTargets = new HashSet<GameObject>();
+        for (int index = 0; index < sceneTransforms.Length; index++)
+        {
+            GameObject target = sceneTransforms[index].gameObject;
+            if (IsBallTarget(target) && uniqueTargets.Add(target))
+            {
+                ballTargets.Add(target);
+            }
+        }
+        missingBallWarningShown = false;
+    }
+
+    private bool HasMissingBallTarget()
+    {
+        for (int index = 0; index < ballTargets.Count; index++)
+        {
+            if (ballTargets[index] == null) return true;
+        }
+        return false;
+    }
+
+    private static bool IsBallTarget(GameObject target)
     {
         try
         {
-            GameObject[] taggedObjects = GameObject.FindGameObjectsWithTag(tag);
-            for (int index = 0; index < taggedObjects.Length; index++)
-            {
-                if (!targets.Contains(taggedObjects[index]))
-                {
-                    targets.Add(taggedObjects[index]);
-                }
-            }
+            return target.CompareTag("Fe") || target.CompareTag("beachball") ||
+                target.CompareTag("Superball");
         }
         catch (UnityException)
         {
-            // タグが未登録の派生ステージでも、他の判定は継続します。
+            // タグが未登録の派生ステージでは、登録済みタグの対象だけを扱います。
+            return false;
         }
     }
 
