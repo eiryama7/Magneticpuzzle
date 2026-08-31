@@ -350,6 +350,14 @@ public class Goalcontroll : MonoBehaviour
         ResetGoalState();
     }
 
+    /// <summary>開始直前へ戻したあと、プレイヤーが配置した磁石だけを全削除して組み直します。</summary>
+    public void restartWithoutUserMagnets()
+    {
+        PlayerControler.Instance?.RestartAttempt();
+        FindFirstObjectByType<instantiatemagumeto>()?.DeleteAllUserMagnets();
+        ResetGoalState();
+    }
+
     public void nextstage()
     {
         Time.timeScale = 1f;

@@ -24,6 +24,7 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
     private GameObject modalRoot;
     private GameObject resultRoot;
     private GameObject rankingRoot;
+    private GameObject retryChoiceRoot;
     private Button undoButton;
     private Button deleteAllButton;
     private Button resultRetryButton;
@@ -149,6 +150,7 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         BuildHelpPanel(root);
         BuildResultPanel(root);
         BuildRankingPanel(root);
+        BuildRetryChoicePanel(root);
         built = true;
     }
 
@@ -189,7 +191,7 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         resultDetailText.fontSizeMax = 22f;
         resultDetailText.overflowMode = TextOverflowModes.Truncate;
         resultRetryButton = CreateButton("ResultRetry", card.transform, "リトライ", new Vector2(40f, 24f),
-            new Vector2(180f, 64f), () => goalController?.restart(), Vector2.zero, Vector2.zero);
+            new Vector2(180f, 64f), OpenRetryChoice, Vector2.zero, Vector2.zero);
         resultTitleButton = CreateButton("ResultTitleButton", card.transform, "タイトルへ", new Vector2(235f, 24f),
             new Vector2(180f, 64f), () => goalController?.Gotitle(), Vector2.zero, Vector2.zero);
         resultRankingButton = CreateButton("ResultRanking", card.transform, "ランキング", new Vector2(430f, 24f),
@@ -251,8 +253,79 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         CreateButton("RankingTitleButton", card.transform, "タイトルへ", new Vector2(360f, 24f),
             new Vector2(250f, 64f), () => goalController?.Gotitle(), Vector2.zero, Vector2.zero);
         CreateButton("RankingRetry", card.transform, "リトライ", new Vector2(630f, 24f),
-            new Vector2(330f, 64f), () => goalController?.restart(), Vector2.zero, Vector2.zero);
+            new Vector2(330f, 64f), OpenRetryChoice, Vector2.zero, Vector2.zero);
         rankingRoot.SetActive(false);
+    }
+
+    private void BuildRetryChoicePanel(RectTransform root)
+    {
+        // クリア後だけ表示し、作った配置を試し直すか最初から組み直すかを選べるようにします。
+        retryChoiceRoot = CreatePanel("RetryChoiceModal", root, Vector2.zero, Vector2.one,
+            Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.84f), true);
+        GameObject card = CreatePanel("RetryChoiceCard", retryChoiceRoot.transform,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
+            new Vector2(820f, 470f), new Color(0.08f, 0.12f, 0.2f, 0.99f), true);
+        CreateText("RetryChoiceTitle", card.transform, "リトライ方法を選択", 36,
+            TextAnchor.UpperCenter, Color.white, new Vector2(0f, -34f), new Vector2(740f, 60f),
+            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+        CreateText("RetryChoiceDescription", card.transform,
+            "クリアしたときの磁石配置を残して試し直すか、\n配置した磁石をすべて消して最初から組み直すか選べます。",
+            23, TextAnchor.UpperCenter, new Color(0.82f, 0.87f, 0.96f, 1f),
+            new Vector2(0f, -112f), new Vector2(720f, 90f),
+            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+        CreateButton("RetryKeepPlacement", card.transform, "配置を残してリトライ",
+            new Vector2(54f, 142f), new Vector2(340f, 76f), RetryKeepingPlacement,
+            Vector2.zero, Vector2.zero);
+        CreateButton("RetryClearPlacement", card.transform, "配置を消してリトライ",
+            new Vector2(426f, 142f), new Vector2(340f, 76f), RetryClearingPlacement,
+            Vector2.zero, Vector2.zero);
+        CreateButton("RetryChoiceCancel", card.transform, "キャンセル",
+            new Vector2(235f, 42f), new Vector2(350f, 64f), CloseRetryChoice,
+            Vector2.zero, Vector2.zero);
+        retryChoiceRoot.SetActive(false);
+    }
+
+    private void OpenRetryChoice()
+    {
+        if (goalController == null)
+        {
+            return;
+        }
+
+        // 失敗時は配置を失わない従来のリトライを維持し、クリア後だけ選択を表示します。
+        if (!Goalcontroll.HasClearedCurrentStage || retryChoiceRoot == null)
+        {
+            goalController.restart();
+            return;
+        }
+
+        retryChoiceRoot.SetActive(true);
+        retryChoiceRoot.transform.SetAsLastSibling();
+        IsModalOpen = true;
+    }
+
+    private void RetryKeepingPlacement()
+    {
+        CloseRetryChoice();
+        goalController?.restart();
+    }
+
+    private void RetryClearingPlacement()
+    {
+        CloseRetryChoice();
+        goalController?.restartWithoutUserMagnets();
+    }
+
+    private void CloseRetryChoice()
+    {
+        if (retryChoiceRoot != null)
+        {
+            retryChoiceRoot.SetActive(false);
+        }
+
+        IsModalOpen = (resultRoot != null && resultRoot.activeSelf) ||
+            (rankingRoot != null && rankingRoot.activeSelf) ||
+            (modalRoot != null && modalRoot.activeSelf);
     }
 
     public void SetPreviewMessage(string message)
@@ -378,6 +451,10 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         {
             rankingRoot.SetActive(false);
         }
+        if (retryChoiceRoot != null)
+        {
+            retryChoiceRoot.SetActive(false);
+        }
         IsModalOpen = modalRoot != null && modalRoot.activeSelf;
     }
 
@@ -411,6 +488,7 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         }
 
         if (rankingRoot != null) rankingRoot.SetActive(false);
+        if (retryChoiceRoot != null) retryChoiceRoot.SetActive(false);
         resultRoot.SetActive(true);
         IsModalOpen = true;
         SetResultButtonsInteractable(true);
