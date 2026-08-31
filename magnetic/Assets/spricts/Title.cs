@@ -60,8 +60,10 @@ public class Title : MonoBehaviour
                 continue;
             }
 
-            int stars = GameProgressStore.GetBestStars(StageNames[index]);
-            if (GameProgressStore.TryGetBestWeight(StageNames[index], out float bestWeight))
+            string stageId = StageNames[index];
+            int stars = GameProgressStore.GetBestStars(stageId);
+            if (GameProgressStore.IsCleared(stageId) &&
+                GameProgressStore.TryGetBestWeight(stageId, out float bestWeight))
             {
                 recordText.text = "★" + stars + "  " + bestWeight.ToString("F2") + "kg";
             }

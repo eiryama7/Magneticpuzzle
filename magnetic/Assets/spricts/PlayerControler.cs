@@ -126,6 +126,13 @@ public class PlayerControler : MonoBehaviour
             return;
         }
 
+        // Buttonなどの操作時だけ背後の3D磁石へクリックを通しません。
+        // 透明な装飾パネルは対象外なので、ホワイトボード上の配置を妨げません。
+        if (UIInteractionGuard.IsPointerOverInteractiveUI())
+        {
+            return;
+        }
+
         Camera activeCamera = Camera.main != null ? Camera.main : cam;
         if (activeCamera == null)
         {

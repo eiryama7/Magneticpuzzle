@@ -5,6 +5,17 @@ using UnityEngine;
 public class GameplayCalculationTests
 {
     [Test]
+    public void PlacementController_コンポーネント追加時に例外を出さない()
+    {
+        GameObject testObject = new GameObject("__placement_controller_test__");
+
+        Assert.DoesNotThrow(() => testObject.AddComponent<instantiatemagumeto>());
+        Assert.That(instantiatemagumeto.magunets, Is.Null);
+
+        Object.DestroyImmediate(testObject);
+    }
+
+    [Test]
     public void MagnetWeight_通常磁石は体積に比例する()
     {
         float weight = MagnetWeightCalculator.Calculate(new Vector3(2f, 0.3f, 1f), 47.75f);
@@ -47,10 +58,33 @@ public class GameplayCalculationTests
         GameProgressStore.RecordClear(stageId, 0, 2, 9f);
 
         Assert.That(GameProgressStore.GetBestStars(stageId), Is.EqualTo(3));
+        Assert.That(GameProgressStore.IsCleared(stageId), Is.True);
         Assert.That(GameProgressStore.TryGetBestWeight(stageId, out float bestWeight), Is.True);
         Assert.That(bestWeight, Is.EqualTo(7f).Within(0.0001f));
 
         DeleteTestProgress(stageId);
+    }
+
+    [Test]
+    public void ProgressStore_星0クリアもクリア済みとして保持する()
+    {
+        const string stageId = "__codex_zero_star_progress_test__";
+        DeleteTestProgress(stageId);
+
+        GameProgressStore.RecordClear(stageId, 0, 0, 15f);
+
+        Assert.That(GameProgressStore.IsCleared(stageId), Is.True);
+        Assert.That(GameProgressStore.GetBestStars(stageId), Is.EqualTo(0));
+
+        DeleteTestProgress(stageId);
+    }
+
+    [Test]
+    public void ProgressStore_空のステージ名を安全に扱う()
+    {
+        Assert.That(GameProgressStore.IsCleared(null), Is.False);
+        Assert.That(GameProgressStore.GetBestStars(string.Empty), Is.EqualTo(0));
+        Assert.That(GameProgressStore.TryGetBestWeight(" ", out _), Is.False);
     }
 
     private static void DeleteTestProgress(string stageId)
@@ -58,6 +92,7 @@ public class GameplayCalculationTests
         // テスト専用キーだけを削除し、実際のプレイ記録には触れません。
         PlayerPrefs.DeleteKey("MagneticPuzzle.Progress." + stageId + ".Stars");
         PlayerPrefs.DeleteKey("MagneticPuzzle.Progress." + stageId + ".BestWeight");
+        PlayerPrefs.DeleteKey("MagneticPuzzle.Progress." + stageId + ".Cleared");
     }
 }
 #endif

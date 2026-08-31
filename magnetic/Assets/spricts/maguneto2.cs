@@ -115,6 +115,7 @@ public class maguneto2 : MonoBehaviour
     private void OnTriggerExit(Collider other)
     {
         overlappingColliders.Remove(other);
+        overlappingColliders.RemoveWhere(collider => collider == null);
         overlapping = overlappingColliders.Count > 0;
     }
 
@@ -125,6 +126,13 @@ public class maguneto2 : MonoBehaviour
             return;
         }
 
+        // 自分自身の子Colliderは重なりとして数えません。
+        if (other.transform.IsChildOf(transform))
+        {
+            return;
+        }
+
+        overlappingColliders.RemoveWhere(collider => collider == null);
         overlappingColliders.Add(other);
         overlapping = true;
     }

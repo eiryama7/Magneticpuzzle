@@ -39,16 +39,42 @@ public static class GameProgressStore
             PlayerPrefs.SetFloat(weightKey, safeWeight);
         }
 
+        // 星0クリアでも「未クリア」と区別できる専用フラグを保存します。
+        PlayerPrefs.SetInt(GetStageKey(stageId, "Cleared"), 1);
+
         PlayerPrefs.Save();
     }
 
     public static int GetBestStars(string stageId)
     {
+        if (string.IsNullOrWhiteSpace(stageId))
+        {
+            return 0;
+        }
+
         return PlayerPrefs.GetInt(GetStageKey(stageId, "Stars"), 0);
+    }
+
+    public static bool IsCleared(string stageId)
+    {
+        if (string.IsNullOrWhiteSpace(stageId))
+        {
+            return false;
+        }
+
+        // 旧保存データは最小重量があればクリア済みとして引き継ぎます。
+        return PlayerPrefs.GetInt(GetStageKey(stageId, "Cleared"), 0) == 1 ||
+               PlayerPrefs.HasKey(GetStageKey(stageId, "BestWeight"));
     }
 
     public static bool TryGetBestWeight(string stageId, out float bestWeight)
     {
+        if (string.IsNullOrWhiteSpace(stageId))
+        {
+            bestWeight = 0f;
+            return false;
+        }
+
         string key = GetStageKey(stageId, "BestWeight");
         if (!PlayerPrefs.HasKey(key))
         {
