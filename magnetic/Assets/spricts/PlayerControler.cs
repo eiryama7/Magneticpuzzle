@@ -270,10 +270,22 @@ public class PlayerControler : MonoBehaviour
             return false;
         }
 
-        if (MoveingObject.transform.position != selectedPosition ||
-            MoveingObject.transform.rotation != selectedRotation)
+        bool moved = MoveingObject.transform.position != selectedPosition ||
+            MoveingObject.transform.rotation != selectedRotation;
+        if (moved && !force)
         {
-            MagneticPuzzleSession.Active?.RegisterOperation();
+            MagneticPuzzleSession session = MagneticPuzzleSession.Active;
+            RuleCheckResult operationCheck = session != null
+                ? session.CanPerformOperation(OperationType.MoveMagnet) : RuleCheckResult.Allowed();
+            if (!operationCheck.allowed)
+            {
+                MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage(operationCheck.message);
+                if (operationCheck.shouldFail)
+                {
+                    session?.TryRegisterOperation(OperationType.MoveMagnet);
+                }
+                return false;
+            }
         }
 
         Outline1 outline = MoveingObject.GetComponent<Outline1>();
@@ -282,6 +294,10 @@ public class PlayerControler : MonoBehaviour
         if (selectedCollider != null) selectedCollider.isTrigger = false;
         MoveingObject = null;
         MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage(string.Empty);
+        if (moved && !force)
+        {
+            MagneticPuzzleSession.Active?.RegisterOperation(OperationType.MoveMagnet);
+        }
         return true;
     }
 
@@ -378,12 +394,26 @@ public class PlayerControler : MonoBehaviour
             return;
         }
 
+        MagneticPuzzleSession session = MagneticPuzzleSession.Active;
+        RuleCheckResult operationCheck = session != null
+            ? session.CanPerformOperation(OperationType.DeleteMagnet) : RuleCheckResult.Allowed();
+        if (!operationCheck.allowed)
+        {
+            MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage(operationCheck.message);
+            if (operationCheck.shouldFail)
+            {
+                session?.TryRegisterOperation(OperationType.DeleteMagnet);
+            }
+            return;
+        }
+
         float magnetWeight = MagnetWeightCalculator.Calculate(MoveingObject.transform.localScale, magnet.power);
         weights = Mathf.Max(0f, weights - magnetWeight);
         FindFirstObjectByType<instantiatemagumeto>()?.UnregisterUserMagnet(MoveingObject);
         Destroy(MoveingObject);
         MoveingObject = null;
-        MagneticPuzzleSession.Active?.RegisterOperation();
+        session?.RegisterOperation(OperationType.DeleteMagnet);
+        FindFirstObjectByType<instantiatemagumeto>()?.NotifyRuleMetrics();
     }
 
     private void UpdateWeightText()
@@ -393,16 +423,23 @@ public class PlayerControler : MonoBehaviour
             return;
         }
 
+        float displayMaxWeight = MaxWeight;
+        StageRuleRuntime runtime = StageRuleRuntime.Active;
+        if (runtime != null && runtime.IsRulesEnabled && runtime.Config.useWeightLimit)
+        {
+            displayMaxWeight = runtime.Config.maximumWeight;
+        }
+
         string currentWeight = weights.ToString("F2");
-        if (weights >= MaxWeight)
+        if (weights >= displayMaxWeight)
         {
             currentWeight = "<color=#ff0000>" + currentWeight + "</color>";
         }
-        else if (weights > MaxWeight / 2f)
+        else if (weights > displayMaxWeight / 2f)
         {
             currentWeight = "<color=#e9f50a>" + currentWeight + "</color>";
         }
-        weightText.text = currentWeight + "/" + MaxWeight.ToString("F2") + "kg";
+        weightText.text = currentWeight + "/" + displayMaxWeight.ToString("F2") + "kg";
     }
 
     private void MoveCameraWithKeyboard()
@@ -450,7 +487,11 @@ public class PlayerControler : MonoBehaviour
         if (TryDeselectMagnet(false))
         {
             MagneticPuzzleSession.Active?.CaptureBeforeStart();
-            Starting();
+            StageResetManager.Active?.CaptureSimulationStartState();
+            if (MagneticPuzzleSession.Active == null || MagneticPuzzleSession.Active.TryBeginSimulation())
+            {
+                Starting();
+            }
         }
     }
 
@@ -530,7 +571,6 @@ public class PlayerControler : MonoBehaviour
         }
 
         electromagnetic = !electromagnetic;
-        MagneticPuzzleSession.Active?.RegisterOperation();
     }
 
     public static void MarkCleared()
@@ -557,11 +597,61 @@ public class PlayerControler : MonoBehaviour
     /// <summary>開始直前のスナップショットへ戻す既存Rキー・リセットボタン統合入口です。</summary>
     public void RestartAttempt()
     {
+        if (!TryRestartAttempt())
+        {
+            return;
+        }
+    }
+
+    public bool TryRestartAttempt()
+    {
+        StageRuleRuntime runtime = StageRuleRuntime.Active;
+        RuleCheckResult resetCheck = runtime != null ? runtime.CanReset() : RuleCheckResult.Allowed();
+        if (!resetCheck.allowed)
+        {
+            MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage(resetCheck.message);
+            return false;
+        }
+
         TryDeselectMagnet(true);
-        MagneticPuzzleSession.Active?.RestoreBeforeStart();
+        if (StageResetManager.Active != null)
+        {
+            if (!StageResetManager.Active.Reset(ResetMode.SimulationStart)) return false;
+        }
+        else
+        {
+            MagneticPuzzleSession.Active?.RestoreBeforeStart();
+        }
         ResetSimulationState();
         MagneticPuzzleRuntimeUI.Instance?.HideResult();
         Time.timeScale = 1f;
+        return true;
+    }
+
+    public bool TryRestartStage()
+    {
+        StageRuleRuntime runtime = StageRuleRuntime.Active;
+        RuleCheckResult resetCheck = runtime != null ? runtime.CanReset() : RuleCheckResult.Allowed();
+        if (!resetCheck.allowed)
+        {
+            MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage(resetCheck.message);
+            return false;
+        }
+
+        TryDeselectMagnet(true);
+        if (StageResetManager.Active != null)
+        {
+            if (!StageResetManager.Active.Reset(ResetMode.StageStart)) return false;
+        }
+        else
+        {
+            MagneticPuzzleSession.Active?.RestoreBeforeStart();
+            FindFirstObjectByType<instantiatemagumeto>()?.DeleteAllUserMagnetsForReset();
+        }
+        ResetSimulationState();
+        MagneticPuzzleRuntimeUI.Instance?.HideResult();
+        Time.timeScale = 1f;
+        return true;
     }
 
 }

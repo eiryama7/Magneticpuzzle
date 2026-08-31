@@ -37,6 +37,9 @@ public class Goalcontroll : MonoBehaviour
     private bool isgoal;
     private bool isfailed;
     private bool enhancedStage;
+    private StageRuleRuntime stageRuleRuntime;
+    private readonly Dictionary<GameObject, HashSet<Collider>> goalOccupancy =
+        new Dictionary<GameObject, HashSet<Collider>>();
 
     public static Goalcontroll Instance { get; private set; }
     public static bool HasClearedCurrentStage { get; private set; }
@@ -47,6 +50,7 @@ public class Goalcontroll : MonoBehaviour
         Instance = this;
         HasClearedCurrentStage = false;
         enhancedStage = MagneticPuzzleSession.IsPlayableStage(SceneManager.GetActiveScene().name);
+        stageRuleRuntime = StageRuleProvider.Active != null ? StageRuleProvider.Active.Runtime : null;
     }
 
     private void Start()
@@ -90,10 +94,24 @@ public class Goalcontroll : MonoBehaviour
         UpdateGoalCount();
 
         bool allBallsInGoal = MaxBalls > 0 && goalCount == MaxBalls;
+        if (stageRuleRuntime != null && stageRuleRuntime.IsRulesEnabled)
+        {
+            stageRuleRuntime.NotifyAllBallsInGoal(allBallsInGoal);
+        }
         if (PlayerControler.Playing && PlayerControler.CurrentState == PlayerControler.GameState.Playing &&
             allBallsInGoal && !isgoal && !isfailed)
         {
-            countdown -= Time.deltaTime;
+            if (stageRuleRuntime != null && stageRuleRuntime.IsRulesEnabled &&
+                stageRuleRuntime.Config.requireAllBallsSimultaneously)
+            {
+                stageRuleRuntime.TickGoalHold(Time.deltaTime);
+                countdown = Mathf.Max(0f, stageRuleRuntime.Config.simultaneousGoalHoldSeconds -
+                    stageRuleRuntime.SimultaneousGoalHoldElapsed);
+            }
+            else
+            {
+                countdown -= Time.deltaTime;
+            }
             if (countdownText != null)
             {
                 countdownText.text = Mathf.Max(0f, countdown).ToString("F1");
@@ -113,7 +131,17 @@ public class Goalcontroll : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         GameObject goalObject = GetGoalObject(other);
-        if (goalObject != null && IsGoalTarget(goalObject) && !goalList.Contains(goalObject))
+        if (goalObject == null || !IsGoalTarget(goalObject) || other == null)
+        {
+            return;
+        }
+
+        if (!goalOccupancy.TryGetValue(goalObject, out HashSet<Collider> colliders))
+        {
+            colliders = new HashSet<Collider>();
+            goalOccupancy.Add(goalObject, colliders);
+        }
+        if (colliders.Add(other) && !goalList.Contains(goalObject))
         {
             goalList.Add(goalObject);
             UpdateGoalCount();
@@ -123,9 +151,17 @@ public class Goalcontroll : MonoBehaviour
     private void OnTriggerExit(Collider other)
     {
         GameObject goalObject = GetGoalObject(other);
-        if (goalObject != null && goalList.Remove(goalObject))
+        if (goalObject == null || other == null ||
+            !goalOccupancy.TryGetValue(goalObject, out HashSet<Collider> colliders))
         {
-            UpdateGoalCount();
+            return;
+        }
+
+        colliders.Remove(other);
+        if (colliders.Count == 0)
+        {
+            goalOccupancy.Remove(goalObject);
+            if (goalList.Remove(goalObject)) UpdateGoalCount();
         }
     }
 
@@ -161,6 +197,31 @@ public class Goalcontroll : MonoBehaviour
             return;
         }
 
+        if (stageRuleRuntime != null && stageRuleRuntime.IsRulesEnabled)
+        {
+            FindFirstObjectByType<instantiatemagumeto>()?.NotifyRuleMetrics();
+            GoalValidationResult validation = stageRuleRuntime.ValidateGoal();
+            if (!validation.canClear)
+            {
+                ResetCountdown();
+                stageRuleRuntime.ResetGoalHold();
+                if (validation.shouldFail)
+                {
+                    stageRuleRuntime.RequestFailure(validation.violationCode, validation.message);
+                    if (!isfailed)
+                    {
+                        FailStage(validation.message);
+                    }
+                }
+                else if (stageRuleRuntime.Config.showTemporaryConditionMessages)
+                {
+                    MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage(validation.message);
+                }
+                return;
+            }
+            stageRuleRuntime.MarkCompleted();
+        }
+
         isgoal = true;
         HasClearedCurrentStage = true;
         MagneticPuzzleSession.Active?.MarkFinished();
@@ -191,6 +252,14 @@ public class Goalcontroll : MonoBehaviour
         int operations = session != null ? session.OperationCount : 0;
         StageRecordUpdate recordUpdate = GameProgressStore.RecordClear(
             SceneManager.GetActiveScene().name, stagenunber, stars, weight, magnetCount, clearTime, operations);
+        if (stageRuleRuntime != null && stageRuleRuntime.IsRulesEnabled)
+        {
+            StageRuleConfig config = stageRuleRuntime.Config;
+            GameProgressStore.RecordChallengeCompletion(
+                config.stageId, config.challengeId, config.configVersion, weight, clearTime, operations,
+                magnetCount, config.saveChallengeCompletion, config.saveBestWeight, config.saveBestTime,
+                config.saveBestOperations, config.saveBestMagnetCount);
+        }
         Title.ClearCount = Mathf.Max(Title.ClearCount, stagenunber);
 
         // 強化リザルトを使うステージでは旧リザルトを背面に表示しません。
@@ -303,6 +372,7 @@ public class Goalcontroll : MonoBehaviour
         StopAllCoroutines();
         Time.timeScale = 1f;
         goalList.Clear();
+        goalOccupancy.Clear();
         goalCount = 0;
         isgoal = false;
         isfailed = false;
@@ -346,15 +416,40 @@ public class Goalcontroll : MonoBehaviour
     // 既存のRキー用リセット処理とボタン参照を統合します。
     public void restart()
     {
-        PlayerControler.Instance?.RestartAttempt();
+        if (PlayerControler.Instance != null && !PlayerControler.Instance.TryRestartAttempt())
+        {
+            return;
+        }
+        if (PlayerControler.Instance == null && stageRuleRuntime != null && !stageRuleRuntime.CanReset().allowed)
+        {
+            MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage("このステージではリセットできません");
+            return;
+        }
+        if (PlayerControler.Instance == null && StageResetManager.Active != null &&
+            !StageResetManager.Active.Reset(ResetMode.SimulationStart))
+        {
+            return;
+        }
         ResetGoalState();
     }
 
     /// <summary>開始直前へ戻したあと、プレイヤーが配置した磁石だけを全削除して組み直します。</summary>
     public void restartWithoutUserMagnets()
     {
-        PlayerControler.Instance?.RestartAttempt();
-        FindFirstObjectByType<instantiatemagumeto>()?.DeleteAllUserMagnets();
+        if (PlayerControler.Instance != null && !PlayerControler.Instance.TryRestartStage())
+        {
+            return;
+        }
+        if (PlayerControler.Instance == null && stageRuleRuntime != null && !stageRuleRuntime.CanReset().allowed)
+        {
+            MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage("このステージではリセットできません");
+            return;
+        }
+        if (PlayerControler.Instance == null && StageResetManager.Active != null &&
+            !StageResetManager.Active.Reset(ResetMode.StageStart))
+        {
+            return;
+        }
         ResetGoalState();
     }
 

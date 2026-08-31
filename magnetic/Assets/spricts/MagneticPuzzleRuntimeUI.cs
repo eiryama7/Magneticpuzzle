@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -35,6 +36,7 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
     private TextMeshProUGUI rankingSendButtonText;
     private TMP_InputField rankingNameInput;
     private RankingSystem currentRankingSystem;
+    private StageRulePanel stageRulePanel;
     private instantiatemagumeto placementController;
     private Goalcontroll goalController;
     private PlayerControler playerController;
@@ -42,6 +44,15 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
     private float timeScaleBeforeModal = 1f;
     private bool firstHelpIsOpen;
     private bool built;
+    private string lastStatsText;
+    private StageRuleRuntime subscribedRuleRuntime;
+    private bool statsDirty = true;
+    private bool hasStatsSnapshot;
+    private int lastStatsElapsedDecisecond = -1;
+    private float lastStatsWeight;
+    private int lastStatsOperationCount;
+    private int lastStatsMagnetCount;
+    private bool lastStatsRulesActive;
 
     public static MagneticPuzzleRuntimeUI Instance { get; private set; }
     public static bool IsModalOpen { get; private set; }
@@ -63,6 +74,12 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         placementController = FindFirstObjectByType<instantiatemagumeto>();
         goalController = FindFirstObjectByType<Goalcontroll>();
         playerController = FindFirstObjectByType<PlayerControler>();
+        subscribedRuleRuntime = StageRuleRuntime.Active;
+        if (subscribedRuleRuntime != null)
+        {
+            subscribedRuleRuntime.StateChanged += OnRuleStateChanged;
+        }
+        RefreshStatsIfNeeded(true);
         if (built && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "1-1" &&
             PlayerPrefs.GetInt(HelpShownKey, 0) == 0)
         {
@@ -77,6 +94,10 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
             Instance = null;
             IsModalOpen = false;
         }
+        if (subscribedRuleRuntime != null)
+        {
+            subscribedRuleRuntime.StateChanged -= OnRuleStateChanged;
+        }
     }
 
     private void Update()
@@ -89,11 +110,7 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         MagneticPuzzleSession session = MagneticPuzzleSession.Active;
         if (session != null)
         {
-            float maxWeight = Mathf.Max(0.01f, PlayerControler.MaxWeight);
-            int magnetCount = placementController != null ? placementController.UserMagnetCount : 0;
-            statsText.text = "重量 " + PlayerControler.weights.ToString("F2") + "/" +
-                maxWeight.ToString("F2") + " kg\n磁石 " + magnetCount + "本\n時間 " +
-                session.ElapsedTime.ToString("F1") + " 秒\n操作 " + session.OperationCount + " 回";
+            RefreshStatsIfNeeded(false);
         }
 
         bool canEdit = !PlayerControler.Playing && !IsModalOpen;
@@ -105,6 +122,50 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         {
             deleteAllButton.interactable = canEdit && placementController != null && placementController.UserMagnetCount > 0;
         }
+    }
+
+    private void OnRuleStateChanged()
+    {
+        statsDirty = true;
+        RefreshStatsIfNeeded(false);
+    }
+
+    private void RefreshStatsIfNeeded(bool force)
+    {
+        MagneticPuzzleSession session = MagneticPuzzleSession.Active;
+        if (session == null || statsText == null)
+        {
+            return;
+        }
+
+        StageRuleRuntime runtime = StageRuleRuntime.Active;
+        bool rulesActive = runtime != null && runtime.IsRulesEnabled;
+        int magnetCount = placementController != null ? placementController.UserMagnetCount : 0;
+        int elapsedDecisecond = Mathf.FloorToInt(session.ElapsedTime * 10f);
+        bool changed = force || statsDirty || !hasStatsSnapshot ||
+            lastStatsElapsedDecisecond != elapsedDecisecond ||
+            !Mathf.Approximately(lastStatsWeight, PlayerControler.weights) ||
+            lastStatsOperationCount != session.OperationCount ||
+            lastStatsMagnetCount != magnetCount ||
+            lastStatsRulesActive != rulesActive;
+        if (!changed)
+        {
+            return;
+        }
+
+        string stats = BuildStatsText(session);
+        if (stats != lastStatsText)
+        {
+            lastStatsText = stats;
+            statsText.text = stats;
+        }
+        lastStatsElapsedDecisecond = elapsedDecisecond;
+        lastStatsWeight = PlayerControler.weights;
+        lastStatsOperationCount = session.OperationCount;
+        lastStatsMagnetCount = magnetCount;
+        lastStatsRulesActive = rulesActive;
+        hasStatsSnapshot = true;
+        statsDirty = false;
     }
 
     private void Build()
@@ -131,6 +192,13 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         RectTransform root = CreateRect("MagneticPuzzleRuntimeUI", canvas.transform,
             new Vector2(0f, 0f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero);
         root.SetAsLastSibling();
+
+        stageRulePanel = FindFirstObjectByType<StageRulePanel>();
+        if (stageRulePanel == null)
+        {
+            stageRulePanel = gameObject.AddComponent<StageRulePanel>();
+        }
+        stageRulePanel.Initialize(root, StageRuleRuntime.Active);
 
         GameObject toolbar = CreatePanel("ActionToolbar", root, new Vector2(0f, 1f),
             new Vector2(0f, 1f), new Vector2(24f, -104f), new Vector2(680f, 80f),
@@ -337,6 +405,38 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
         }
     }
 
+    // StageRulePanelを追加した後に実表示を更新する拡張入口です。
+    public void RefreshRulePanel()
+    {
+        stageRulePanel?.RefreshRulePanel();
+    }
+
+    private string BuildStatsText(MagneticPuzzleSession session)
+    {
+        StageRuleRuntime runtime = StageRuleRuntime.Active;
+        if (runtime == null || !runtime.IsRulesEnabled)
+        {
+            float maxWeight = Mathf.Max(0.01f, PlayerControler.MaxWeight);
+            int magnetCount = placementController != null ? placementController.UserMagnetCount : 0;
+            return "重量 " + PlayerControler.weights.ToString("F2") + "/" + maxWeight.ToString("F2") +
+                " kg\n磁石 " + magnetCount + "本\n時間 " + session.ElapsedTime.ToString("F1") +
+                " 秒\n操作 " + session.OperationCount + " 回";
+        }
+
+        StageRuleSnapshot snapshot = runtime.GetSnapshot();
+        StageRuleConfig config = runtime.Config;
+        StringBuilder builder = new StringBuilder();
+        if (config.showWeight && config.useWeightLimit)
+            builder.Append("重量 ").Append(snapshot.currentWeight.ToString("F2")).Append('/').Append(snapshot.maximumWeight.ToString("F2")).AppendLine(" kg");
+        if (config.showMagnetCount && config.useMaximumMagnetCount)
+            builder.Append("磁石 ").Append(snapshot.magnetCount).Append('/').Append(snapshot.maximumMagnetCount).AppendLine("本");
+        if (config.showRemainingTime && config.useTimeLimit)
+            builder.Append("残り時間 ").Append(Mathf.Max(0f, snapshot.remainingTime).ToString("F1")).AppendLine(" 秒");
+        if (config.showRemainingOperations && config.useOperationLimit)
+            builder.Append("残り操作 ").Append(snapshot.remainingOperations).AppendLine(" 回");
+        return builder.ToString().TrimEnd();
+    }
+
     public void OpenHelp(bool firstDisplay)
     {
         if (!built || resultRoot == null || resultRoot.activeSelf)
@@ -405,9 +505,13 @@ public class MagneticPuzzleRuntimeUI : MonoBehaviour
 
         resultTitleText.text = "FAILED";
         resultStarsText.text = "";
-        resultDetailText.text = (string.IsNullOrWhiteSpace(reason) ? "挑戦に失敗しました" : reason) +
-            "\n\nRキーまたはリトライで開始前の状態へ戻せます。";
-        resultRetryButton.interactable = true;
+        StageRuleRuntime runtime = StageRuleRuntime.Active;
+        bool resetAllowed = runtime == null || !runtime.IsRulesEnabled || !runtime.Config.prohibitReset;
+        string resetMessage = resetAllowed
+            ? "\n\nRキーまたはリトライで開始前の状態へ戻せます。"
+            : "\n\nこのステージではリセットできません。タイトルへ戻ることはできます。";
+        resultDetailText.text = (string.IsNullOrWhiteSpace(reason) ? "挑戦に失敗しました" : reason) + resetMessage;
+        resultRetryButton.interactable = resetAllowed;
         resultTitleButton.interactable = true;
         resultRankingButton.interactable = false;
         resultNextButton.interactable = false;

@@ -1,0 +1,23 @@
+{
+  "name": "MagneticPuzzle.PlayModeTests",
+  "rootNamespace": "",
+  "references": [
+    "GUID:d8187b599f013486c8862afd3005024a"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "additionalCompilerArguments": [],
+  "testAssemblies": true
+}
