@@ -24,6 +24,10 @@ public class PlayerControler : MonoBehaviour
     private Vector3 selectedPosition;
     private Quaternion selectedRotation;
 
+    [Header("磁石移動中の配置可否表示")]
+    [SerializeField] private Color movablePositionColor = new Color(0.15f, 1f, 0.25f, 1f);
+    [SerializeField] private Color invalidMovePositionColor = new Color(1f, 0.1f, 0.1f, 1f);
+
     // 既存スクリプトが参照しているstatic値は残し、新しい状態管理と同期します。
     public static bool Playing = false;
     public static GameState CurrentState { get; private set; } = GameState.Building;
@@ -156,6 +160,7 @@ public class PlayerControler : MonoBehaviour
             MoveingObject.transform.rotation *= Quaternion.Euler(0f, 0f, -speed * 15f);
         }
 
+        UpdateSelectedMagnetFeedback();
         // 移動は選択解除時に1操作として記録します。押下中のFixedUpdate回数では数えません。
     }
 
@@ -193,7 +198,7 @@ public class PlayerControler : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            TryDeselectMagnet(false);
+            CancelSelectedMagnetMove();
         }
 
         if (Input.GetKeyDown(KeyCode.Space))
@@ -242,13 +247,14 @@ public class PlayerControler : MonoBehaviour
         {
             outline = selectedObject.AddComponent<Outline1>();
             outline.OutlineWidth = 10;
-            outline.OutlineColor = Color.red;
+            outline.OutlineColor = movablePositionColor;
         }
         outline.enabled = true;
         selectedCollider.isTrigger = true;
         selectedPosition = selectedObject.transform.position;
         selectedRotation = selectedObject.transform.rotation;
         MoveingObject = selectedObject;
+        UpdateSelectedMagnetFeedback();
     }
 
     private bool TryDeselectMagnet(bool force)
@@ -259,8 +265,7 @@ public class PlayerControler : MonoBehaviour
             return true;
         }
 
-        maguneto2 magnet = MoveingObject.GetComponent<maguneto2>();
-        if (!force && magnet != null && magnet.overlapping)
+        if (!force && !CanPlaceSelectedMagnet(out _))
         {
             return false;
         }
@@ -276,7 +281,88 @@ public class PlayerControler : MonoBehaviour
         BoxCollider selectedCollider = MoveingObject.GetComponent<BoxCollider>();
         if (selectedCollider != null) selectedCollider.isTrigger = false;
         MoveingObject = null;
+        MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage(string.Empty);
         return true;
+    }
+
+    private void CancelSelectedMagnetMove()
+    {
+        if (MoveingObject == null)
+        {
+            return;
+        }
+
+        MoveingObject.transform.SetPositionAndRotation(selectedPosition, selectedRotation);
+        Physics.SyncTransforms();
+        TryDeselectMagnet(true);
+    }
+
+    private void UpdateSelectedMagnetFeedback()
+    {
+        if (MoveingObject == null)
+        {
+            return;
+        }
+
+        bool canPlace = CanPlaceSelectedMagnet(out string reason);
+        Outline1 outline = MoveingObject.GetComponent<Outline1>();
+        if (outline != null)
+        {
+            outline.OutlineColor = canPlace ? movablePositionColor : invalidMovePositionColor;
+        }
+        MagneticPuzzleRuntimeUI.Instance?.SetPreviewMessage(canPlace ? "移動先に設置できます" : reason);
+    }
+
+    private bool CanPlaceSelectedMagnet(out string reason)
+    {
+        reason = "ここには設置できません";
+        if (MoveingObject == null)
+        {
+            return false;
+        }
+
+        Physics.SyncTransforms();
+        maguneto2 magnet = MoveingObject.GetComponent<maguneto2>();
+        if (magnet != null && magnet.RefreshOverlapState())
+        {
+            reason = "ほかの磁石または禁止領域と重なっています";
+            return false;
+        }
+
+        Camera activeCamera = Camera.main != null ? Camera.main : cam;
+        if (activeCamera == null)
+        {
+            return false;
+        }
+
+        Vector3 screenPosition = activeCamera.WorldToScreenPoint(MoveingObject.transform.position);
+        if (screenPosition.z <= 0f)
+        {
+            return false;
+        }
+
+        RaycastHit[] hits = Physics.RaycastAll(activeCamera.ScreenPointToRay(screenPosition), 1000f);
+        System.Array.Sort(hits, (left, right) => left.distance.CompareTo(right.distance));
+        for (int index = 0; index < hits.Length; index++)
+        {
+            Collider hitCollider = hits[index].collider;
+            if (hitCollider == null || hitCollider.transform.IsChildOf(MoveingObject.transform))
+            {
+                continue;
+            }
+
+            GameObject root = hitCollider.transform.root.gameObject;
+            if (root.CompareTag("Notouch") || hitCollider.CompareTag("Notouch"))
+            {
+                reason = "禁止領域には設置できません";
+                return false;
+            }
+
+            return true;
+        }
+
+        reason = "設置できる面がありません";
+        return false;
     }
 
     private void DeleteSelectedMagnet()

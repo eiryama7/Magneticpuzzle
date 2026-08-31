@@ -138,6 +138,46 @@ public class maguneto2 : MonoBehaviour
         overlapping = true;
     }
 
+    /// <summary>移動直後の現在位置で、磁石や禁止領域との重なりを即時再計算します。</summary>
+    public bool RefreshOverlapState()
+    {
+        RemoveDestroyedOverlaps();
+        if (thisCollider == null)
+        {
+            thisCollider = GetComponent<BoxCollider>();
+        }
+        if (thisCollider == null)
+        {
+            overlapping = false;
+            return false;
+        }
+
+        overlappingColliders.Clear();
+        Vector3 scale = transform.lossyScale;
+        Vector3 absoluteScale = new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
+        Vector3 halfExtents = Vector3.Scale(thisCollider.size * 0.5f, absoluteScale);
+        Vector3 center = transform.TransformPoint(thisCollider.center);
+        Collider[] colliders = Physics.OverlapBox(
+            center, halfExtents, transform.rotation, ~0, QueryTriggerInteraction.Collide);
+        for (int index = 0; index < colliders.Length; index++)
+        {
+            Collider other = colliders[index];
+            if (other == null || other.transform.IsChildOf(transform))
+            {
+                continue;
+            }
+
+            GameObject root = other.transform.root.gameObject;
+            if (root.CompareTag("Maguneto") || root.CompareTag("Notouch") || other.CompareTag("Notouch"))
+            {
+                overlappingColliders.Add(other);
+            }
+        }
+
+        overlapping = overlappingColliders.Count > 0;
+        return overlapping;
+    }
+
     /// <summary>破棄済みColliderが残って永久に重なり判定になる問題を防ぎます。</summary>
     private void RemoveDestroyedOverlaps()
     {

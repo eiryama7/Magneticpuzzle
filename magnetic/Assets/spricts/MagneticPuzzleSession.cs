@@ -22,7 +22,7 @@ public class MagneticPuzzleSession : MonoBehaviour
     [Tooltip("制限時間による失敗判定を使います。")]
     [SerializeField] private bool 時間切れ判定を有効にする = false;
 
-    private readonly List<BodySnapshot> startSnapshot = new List<BodySnapshot>();
+    private readonly List<PartSnapshot> startSnapshot = new List<PartSnapshot>();
     private Goalcontroll goalController;
     private bool snapshotCaptured;
     private bool attemptFinished;
@@ -112,20 +112,28 @@ public class MagneticPuzzleSession : MonoBehaviour
         }
     }
 
-    /// <summary>物理演算開始直前の全Rigidbodyを保存します。</summary>
+    /// <summary>物理演算開始直前のボール・磁石・全Rigidbodyの状態を保存します。</summary>
     public void CaptureBeforeStart()
     {
         startSnapshot.Clear();
-        Rigidbody[] bodies = FindObjectsByType<Rigidbody>(FindObjectsSortMode.None);
+        HashSet<GameObject> capturedObjects = new HashSet<GameObject>();
+        Rigidbody[] bodies = FindObjectsByType<Rigidbody>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         for (int index = 0; index < bodies.Length; index++)
         {
             Rigidbody body = bodies[index];
-            if (body == null)
-            {
-                continue;
-            }
+            AddSnapshot(body != null ? body.gameObject : null, capturedObjects);
+        }
 
-            startSnapshot.Add(new BodySnapshot(body));
+        // Rigidbodyを持たない派生パーツも、既存のボール・磁石スクリプトを目印に保存します。
+        balls[] ballParts = FindObjectsByType<balls>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int index = 0; index < ballParts.Length; index++)
+        {
+            AddSnapshot(ballParts[index] != null ? ballParts[index].gameObject : null, capturedObjects);
+        }
+        maguneto2[] magnetParts = FindObjectsByType<maguneto2>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int index = 0; index < magnetParts.Length; index++)
+        {
+            AddSnapshot(magnetParts[index] != null ? magnetParts[index].gameObject : null, capturedObjects);
         }
 
         snapshotCaptured = true;
@@ -186,6 +194,14 @@ public class MagneticPuzzleSession : MonoBehaviour
 
         Physics.SyncTransforms();
         Time.timeScale = 1f;
+    }
+
+    private void AddSnapshot(GameObject target, HashSet<GameObject> capturedObjects)
+    {
+        if (target != null && capturedObjects.Add(target))
+        {
+            startSnapshot.Add(new PartSnapshot(target));
+        }
     }
 
     public void Fail(string reason)
@@ -276,43 +292,61 @@ public class MagneticPuzzleSession : MonoBehaviour
         }
     }
 
-    private readonly struct BodySnapshot
+    private readonly struct PartSnapshot
     {
+        private readonly GameObject target;
+        private readonly Transform targetTransform;
         private readonly Rigidbody body;
         private readonly Vector3 position;
         private readonly Quaternion rotation;
-        private readonly Vector3 velocity;
-        private readonly Vector3 angularVelocity;
+        private readonly Vector3 localScale;
+        private readonly bool activeSelf;
         private readonly bool useGravity;
         private readonly bool isKinematic;
+        private readonly RigidbodyConstraints constraints;
 
-        public BodySnapshot(Rigidbody body)
+        public PartSnapshot(GameObject target)
         {
-            this.body = body;
-            position = body.position;
-            rotation = body.rotation;
-            velocity = body.linearVelocity;
-            angularVelocity = body.angularVelocity;
-            useGravity = body.useGravity;
-            isKinematic = body.isKinematic;
+            this.target = target;
+            targetTransform = target.transform;
+            body = target.GetComponent<Rigidbody>();
+            position = targetTransform.position;
+            rotation = targetTransform.rotation;
+            localScale = targetTransform.localScale;
+            activeSelf = target.activeSelf;
+            useGravity = body != null && body.useGravity;
+            isKinematic = body != null && body.isKinematic;
+            constraints = body != null ? body.constraints : RigidbodyConstraints.None;
         }
 
         public void Restore()
         {
-            if (body == null)
+            if (target == null || targetTransform == null)
             {
                 return;
             }
 
-            body.isKinematic = true;
-            body.position = position;
-            body.rotation = rotation;
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
-            body.useGravity = useGravity;
-            body.isKinematic = isKinematic;
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
+            if (!target.activeSelf)
+            {
+                target.SetActive(true);
+            }
+
+            targetTransform.SetPositionAndRotation(position, rotation);
+            targetTransform.localScale = localScale;
+            if (body != null)
+            {
+                body.isKinematic = true;
+                body.position = position;
+                body.rotation = rotation;
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+                body.useGravity = useGravity;
+                body.constraints = constraints;
+                body.isKinematic = isKinematic;
+                body.Sleep();
+            }
+
+            target.SetActive(activeSelf);
         }
     }
 }
