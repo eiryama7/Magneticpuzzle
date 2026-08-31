@@ -1,0 +1,13 @@
+# このUnityプロジェクト配下で生成されるローカルファイルを除外します。
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/Obj/
+/Build/
+/Builds/
+/*.csproj
+/*.sln
+/*.userprefs
+/.DS_Store
+

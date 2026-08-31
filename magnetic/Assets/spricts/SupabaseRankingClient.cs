@@ -8,6 +8,8 @@ using UnityEngine.Networking;
 
 public sealed class SupabaseRankingClient
 {
+    public const int MaxDisplayNameLength = 16;
+
     private const string AccessTokenKey = "supabase.ranking.access_token";
     private const string RefreshTokenKey = "supabase.ranking.refresh_token";
     private const string ExpiresAtKey = "supabase.ranking.expires_at";
@@ -210,7 +212,7 @@ public sealed class SupabaseRankingClient
             return false;
         }
 
-        if (normalizedName.Length > 16)
+        if (normalizedName.Length > MaxDisplayNameLength)
         {
             errorMessage = "名前は16文字以内で入力してください。";
             return false;

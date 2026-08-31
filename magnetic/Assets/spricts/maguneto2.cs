@@ -114,18 +114,87 @@ public class maguneto2 : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
+        RemoveDestroyedOverlaps();
         overlappingColliders.Remove(other);
         overlapping = overlappingColliders.Count > 0;
     }
 
     private void RegisterOverlap(Collider other)
     {
-        if (other == null)
+        RemoveDestroyedOverlaps();
+        if (other == null || other.transform.IsChildOf(transform))
+        {
+            return;
+        }
+
+        // タグのないステージ固定物も含め、磁石自身以外のColliderは重なりとして扱います。
+        // ホワイトボード本体は磁石より奥にあり、通常はこの接触範囲へ入りません。
+        if (!IsBlockingPlacementCollider(other, transform))
         {
             return;
         }
 
         overlappingColliders.Add(other);
         overlapping = true;
+    }
+
+    /// <summary>移動直後の現在位置で、磁石や禁止領域との重なりを即時再計算します。</summary>
+    public bool RefreshOverlapState()
+    {
+        RemoveDestroyedOverlaps();
+        if (thisCollider == null)
+        {
+            thisCollider = GetComponent<BoxCollider>();
+        }
+        if (thisCollider == null)
+        {
+            overlapping = false;
+            return false;
+        }
+
+        overlappingColliders.Clear();
+        Vector3 scale = transform.lossyScale;
+        Vector3 absoluteScale = new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
+        Vector3 halfExtents = Vector3.Scale(thisCollider.size * 0.5f, absoluteScale);
+        Vector3 center = transform.TransformPoint(thisCollider.center);
+        Collider[] colliders = Physics.OverlapBox(
+            center, halfExtents, transform.rotation, ~0, QueryTriggerInteraction.Collide);
+        for (int index = 0; index < colliders.Length; index++)
+        {
+            Collider other = colliders[index];
+            if (other == null || other.transform.IsChildOf(transform))
+            {
+                continue;
+            }
+
+            if (IsBlockingPlacementCollider(other, transform))
+            {
+                overlappingColliders.Add(other);
+            }
+        }
+
+        overlapping = overlappingColliders.Count > 0;
+        return overlapping;
+    }
+
+    /// <summary>
+    /// 配置する磁石自身を除き、ステージ上の有効なColliderを設置不可の対象にします。
+    /// 初回配置と配置済み磁石の移動で同じ基準を使うためpublicにしています。
+    /// </summary>
+    public static bool IsBlockingPlacementCollider(Collider other, Transform movingMagnet)
+    {
+        if (other == null || movingMagnet == null || !other.enabled || !other.gameObject.activeInHierarchy)
+        {
+            return false;
+        }
+
+        return !other.transform.IsChildOf(movingMagnet);
+    }
+
+    /// <summary>破棄済みColliderが残って永久に重なり判定になる問題を防ぎます。</summary>
+    private void RemoveDestroyedOverlaps()
+    {
+        overlappingColliders.RemoveWhere(collider => collider == null);
+        overlapping = overlappingColliders.Count > 0;
     }
 }
