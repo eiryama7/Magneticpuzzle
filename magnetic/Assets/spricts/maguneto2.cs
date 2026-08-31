@@ -127,9 +127,9 @@ public class maguneto2 : MonoBehaviour
             return;
         }
 
-        // 盤面Colliderとの接触を重なり扱いせず、磁石とNotouchだけを対象にします。
-        GameObject root = other.transform.root.gameObject;
-        if (!root.CompareTag("Maguneto") && !root.CompareTag("Notouch") && !other.CompareTag("Notouch"))
+        // タグのないステージ固定物も含め、磁石自身以外のColliderは重なりとして扱います。
+        // ホワイトボード本体は磁石より奥にあり、通常はこの接触範囲へ入りません。
+        if (!IsBlockingPlacementCollider(other, transform))
         {
             return;
         }
@@ -167,8 +167,7 @@ public class maguneto2 : MonoBehaviour
                 continue;
             }
 
-            GameObject root = other.transform.root.gameObject;
-            if (root.CompareTag("Maguneto") || root.CompareTag("Notouch") || other.CompareTag("Notouch"))
+            if (IsBlockingPlacementCollider(other, transform))
             {
                 overlappingColliders.Add(other);
             }
@@ -176,6 +175,20 @@ public class maguneto2 : MonoBehaviour
 
         overlapping = overlappingColliders.Count > 0;
         return overlapping;
+    }
+
+    /// <summary>
+    /// 配置する磁石自身を除き、ステージ上の有効なColliderを設置不可の対象にします。
+    /// 初回配置と配置済み磁石の移動で同じ基準を使うためpublicにしています。
+    /// </summary>
+    public static bool IsBlockingPlacementCollider(Collider other, Transform movingMagnet)
+    {
+        if (other == null || movingMagnet == null || !other.enabled || !other.gameObject.activeInHierarchy)
+        {
+            return false;
+        }
+
+        return !other.transform.IsChildOf(movingMagnet);
     }
 
     /// <summary>破棄済みColliderが残って永久に重なり判定になる問題を防ぎます。</summary>

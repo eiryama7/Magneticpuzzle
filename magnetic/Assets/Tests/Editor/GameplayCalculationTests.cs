@@ -88,6 +88,32 @@ public class GameplayCalculationTests
         Object.DestroyImmediate(objectRoot);
     }
 
+    [Test]
+    public void PlacementCollision_タグのないステージ物も重なり対象にする()
+    {
+        GameObject movingMagnet = new GameObject("moving-magnet-test");
+        GameObject stageObject = new GameObject("untagged-stage-object-test");
+        BoxCollider stageCollider = stageObject.AddComponent<BoxCollider>();
+
+        Assert.That(maguneto2.IsBlockingPlacementCollider(stageCollider, movingMagnet.transform), Is.True);
+
+        Object.DestroyImmediate(stageObject);
+        Object.DestroyImmediate(movingMagnet);
+    }
+
+    [Test]
+    public void PlacementCollision_移動中の磁石自身は重なり対象から除外する()
+    {
+        GameObject movingMagnet = new GameObject("moving-magnet-test");
+        GameObject magnetChild = new GameObject("magnet-child-test");
+        magnetChild.transform.SetParent(movingMagnet.transform);
+        BoxCollider ownCollider = magnetChild.AddComponent<BoxCollider>();
+
+        Assert.That(maguneto2.IsBlockingPlacementCollider(ownCollider, movingMagnet.transform), Is.False);
+
+        Object.DestroyImmediate(movingMagnet);
+    }
+
     [TestCase("1-1", true)]
     [TestCase("1-6", true)]
     [TestCase("1-7", false)]

@@ -325,7 +325,7 @@ public class PlayerControler : MonoBehaviour
         maguneto2 magnet = MoveingObject.GetComponent<maguneto2>();
         if (magnet != null && magnet.RefreshOverlapState())
         {
-            reason = "ほかの磁石または禁止領域と重なっています";
+            reason = "ステージ上の物体と重なっています";
             return false;
         }
 

@@ -232,7 +232,7 @@ public class instantiatemagumeto : MonoBehaviour
         }
 
         ApplyPreviewTransform(evaluation);
-        if (PreviewOverlapsMagnetOrForbiddenArea())
+        if (PreviewOverlapsStageObject())
         {
             evaluation.status = MagnetPlacementStatus.Overlapping;
         }
@@ -294,7 +294,7 @@ public class instantiatemagumeto : MonoBehaviour
         }
     }
 
-    private bool PreviewOverlapsMagnetOrForbiddenArea()
+    private bool PreviewOverlapsStageObject()
     {
         if (setingGameObject == null)
         {
@@ -315,13 +315,8 @@ public class instantiatemagumeto : MonoBehaviour
         for (int index = 0; index < overlaps.Length; index++)
         {
             Collider other = overlaps[index];
-            if (other == null || other.transform.root.gameObject == setingGameObject)
-            {
-                continue;
-            }
-
-            GameObject root = other.transform.root.gameObject;
-            if (root.CompareTag("Maguneto") || root.CompareTag("Notouch") || other.CompareTag("Notouch"))
+            // タグのない固定壁・ゴール・ボールなども、磁石と重なれば配置不可にします。
+            if (maguneto2.IsBlockingPlacementCollider(other, setingGameObject.transform))
             {
                 return true;
             }
@@ -616,7 +611,7 @@ public class instantiatemagumeto : MonoBehaviour
     {
         switch (status)
         {
-            case MagnetPlacementStatus.Overlapping: return "ほかの磁石と重なっています";
+            case MagnetPlacementStatus.Overlapping: return "ステージ上の物体と重なっています";
             case MagnetPlacementStatus.WeightExceeded: return "重量上限を超えています";
             case MagnetPlacementStatus.NoSurface:
             case MagnetPlacementStatus.ForbiddenSurface: return "ここには配置できません";
